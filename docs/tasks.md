@@ -9,14 +9,14 @@ pass.
 - [x] Engine construction: validate the step list (stable, non-empty, unique
       IDs), require `id` and `revision`, evaluate eligibility, and start
       `active` or `empty`.
-- [ ] State publishing: immutable state replaced only on visible change,
+- [x] State publishing: immutable state replaced only on visible change,
       synchronous `subscribe`, and mutations during notification returning
       `in-progress`. Port the prototype's tests for these behaviours.
-- [ ] `next()`: eligibility check and forward skip of an ineligible current
+- [x] `next()`: eligibility check and forward skip of an ineligible current
       step, `validate` then `save`, `advanced`, `completed` on the last
       eligible step, and `blocked`, `validation-error`, `save-error`,
       `eligibility-error` and `no-applicable-steps`.
-- [ ] One transition at a time: `pending` phases and `in-progress` for calls
+- [x] One transition at a time: `pending` phases and `in-progress` for calls
       made while validating or saving; no retries.
 - [ ] `back()` and backward-only `goTo()`: no callbacks, clearing later
       completions, and reopening from `complete`.
