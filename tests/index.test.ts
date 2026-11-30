@@ -6,6 +6,6 @@ it("exposes createFlow from the root entry", () => {
   expect(Object.keys(core)).toEqual(["createFlow"]);
 });
 
-it("exposes nothing from the Vue entry before the adapter exists", () => {
-  expect(Object.keys(vue)).toEqual([]);
+it("exposes useFlow from the Vue entry", () => {
+  expect(Object.keys(vue)).toEqual(["useFlow"]);
 });
