@@ -18,7 +18,7 @@ pass.
       `eligibility-error` and `no-applicable-steps`.
 - [x] One transition at a time: `pending` phases and `in-progress` for calls
       made while validating or saving; no retries.
-- [ ] `back()` and backward-only `goTo()`: no callbacks, clearing later
+- [x] `back()` and backward-only `goTo()`: no callbacks, clearing later
       completions, and reopening from `complete`.
 - [ ] `snapshot()` and `restore()`: schema, journey ID and revision checks,
       unknown step IDs, `incompatible` reasons and recomputed eligibility.

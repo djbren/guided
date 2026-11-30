@@ -1,6 +1,7 @@
 /** Flow's framework-neutral journey engine. Behaviour follows docs/design.md. */
 import type {
   Flow,
+  FlowMoveOutcome,
   FlowNextOutcome,
   FlowOptions,
   FlowPending,
@@ -251,6 +252,52 @@ export function createFlow(options: FlowOptions): Flow {
     return advance(current, after.ids, new Set(model.completed).add(current));
   }
 
+  function rank(id: string): number {
+    const at = order.get(id);
+    if (at === undefined)
+      throw new TypeError(`Unknown step ID ${JSON.stringify(id)}.`);
+    return at;
+  }
+
+  /** Whether `id` is an eligible step before the current one (any, once complete). */
+  function behind(id: string): boolean {
+    const at = rank(id);
+    if (!model.eligible.includes(id)) return false;
+    if (model.complete) return true;
+    return model.current !== null && at < rank(model.current);
+  }
+
+  /** Reopens `id`: it becomes current and it and every later step lose completion. */
+  function reopen(id: string): FlowMoveOutcome {
+    const at = rank(id);
+    const completed = new Set(
+      [...model.completed].filter((done) => rank(done) < at),
+    );
+    commit({ ...model, current: id, completed, complete: false });
+    return { status: "moved" };
+  }
+
+  function back(): FlowMoveOutcome {
+    if (busy()) return { status: "in-progress" };
+    const target = model.complete
+      ? model.eligible.at(-1)
+      : model.current === null
+        ? undefined
+        : model.eligible.filter((id) => behind(id)).at(-1);
+    return target === undefined ? { status: "unavailable" } : reopen(target);
+  }
+
+  function goTo(id: string): FlowMoveOutcome {
+    const reachable = behind(id);
+    if (busy()) return { status: "in-progress" };
+    return reachable ? reopen(id) : { status: "unavailable" };
+  }
+
+  function canGoTo(id: string): boolean {
+    const reachable = behind(id);
+    return reachable && !busy();
+  }
+
   function subscribe(listener: () => void): () => void {
     if (typeof listener !== "function")
       throw new TypeError("subscribe requires a function.");
@@ -267,5 +314,8 @@ export function createFlow(options: FlowOptions): Flow {
     getState: () => state,
     subscribe,
     next,
+    back,
+    goTo,
+    canGoTo,
   } as unknown as Flow;
 }
