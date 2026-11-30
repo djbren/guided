@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["*.mjs", "scripts/**/*.mjs", "vitest.config.ts"],
+  "exclude": ["profiles"]
+}
