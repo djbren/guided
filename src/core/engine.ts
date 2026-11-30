@@ -5,6 +5,8 @@ import type {
   FlowNextOutcome,
   FlowOptions,
   FlowPending,
+  FlowRestoreOutcome,
+  FlowSnapshot,
   FlowState,
   FlowStep,
   FlowValidation,
@@ -46,6 +48,33 @@ function isValidation(value: unknown): value is FlowValidation {
     value !== null &&
     typeof (value as { valid?: unknown }).valid === "boolean"
   );
+}
+
+interface ParsedSnapshot {
+  readonly schema: number;
+  readonly flow: string;
+  readonly revision: string;
+  readonly current: string | null;
+  readonly completed: readonly string[];
+}
+
+/** Reads the snapshot's shape, or undefined when it is malformed. */
+function parseSnapshot(input: unknown): ParsedSnapshot | undefined {
+  if (typeof input !== "object" || input === null) return undefined;
+  const { schema, flow, revision, current, completed } = input as Record<
+    string,
+    unknown
+  >;
+  if (
+    typeof schema !== "number" ||
+    typeof flow !== "string" ||
+    typeof revision !== "string" ||
+    (current !== null && typeof current !== "string") ||
+    !Array.isArray(completed) ||
+    !completed.every((id) => typeof id === "string")
+  )
+    return undefined;
+  return { schema, flow, revision, current, completed: [...completed] };
 }
 
 function requireText(value: unknown, name: string): string {
@@ -97,11 +126,14 @@ export function createFlow(options: FlowOptions): Flow {
   };
   const listeners = new Set<() => void>();
   let notifying = false;
+  let disposed = false;
+  /** Reads disposal afresh after an await, where narrowing would be stale. */
+  const ended = (): boolean => disposed;
 
   function view(): FlowState {
     const { current, eligible: ids, pending } = model;
     const index = current === null ? -1 : ids.indexOf(current);
-    const idle = pending === null;
+    const idle = pending === null && !disposed;
     return Object.freeze({
       status: model.complete
         ? "complete"
@@ -117,7 +149,7 @@ export function createFlow(options: FlowOptions): Flow {
       count: ids.length,
       canNext: idle && current !== null,
       canBack: idle && (model.complete ? ids.length > 0 : index > 0),
-      disposed: false,
+      disposed,
     });
   }
 
@@ -197,6 +229,7 @@ export function createFlow(options: FlowOptions): Flow {
   }
 
   async function next(): Promise<FlowNextOutcome> {
+    if (disposed) return { status: "disposed" };
     if (busy()) return { status: "in-progress" };
     if (model.complete) return { status: "unavailable" };
     const before = evaluate();
@@ -223,8 +256,10 @@ export function createFlow(options: FlowOptions): Flow {
       try {
         verdict = await validate(current);
       } catch (error) {
+        if (ended()) return { status: "disposed" };
         return release({ status: "validation-error", error });
       }
+      if (ended()) return { status: "disposed" };
       if (!isValidation(verdict)) {
         release({ status: "unavailable" });
         throw new TypeError(
@@ -243,8 +278,10 @@ export function createFlow(options: FlowOptions): Flow {
       try {
         await save(current);
       } catch (error) {
+        if (ended()) return { status: "disposed" };
         return release({ status: "save-error", error });
       }
+      if (ended()) return { status: "disposed" };
     }
     const after = evaluate();
     if ("error" in after)
@@ -278,6 +315,7 @@ export function createFlow(options: FlowOptions): Flow {
   }
 
   function back(): FlowMoveOutcome {
+    if (disposed) return { status: "disposed" };
     if (busy()) return { status: "in-progress" };
     const target = model.complete
       ? model.eligible.at(-1)
@@ -289,18 +327,67 @@ export function createFlow(options: FlowOptions): Flow {
 
   function goTo(id: string): FlowMoveOutcome {
     const reachable = behind(id);
+    if (disposed) return { status: "disposed" };
     if (busy()) return { status: "in-progress" };
     return reachable ? reopen(id) : { status: "unavailable" };
   }
 
   function canGoTo(id: string): boolean {
     const reachable = behind(id);
-    return reachable && !busy();
+    return reachable && !disposed && !busy();
+  }
+
+  function snapshot(): FlowSnapshot {
+    return {
+      schema: 1,
+      flow: options.id,
+      revision: options.revision,
+      current: model.current,
+      completed: [...state.completed],
+    };
+  }
+
+  function restore(input: unknown): FlowRestoreOutcome {
+    if (disposed) return { status: "disposed" };
+    if (busy()) return { status: "in-progress" };
+    const parsed = parseSnapshot(input);
+    if (parsed === undefined)
+      return { status: "incompatible", reason: "malformed" };
+    if (parsed.schema !== 1)
+      return { status: "incompatible", reason: "schema" };
+    if (parsed.flow !== options.id)
+      return { status: "incompatible", reason: "flow" };
+    if (parsed.revision !== options.revision)
+      return { status: "incompatible", reason: "revision" };
+    const named = parsed.current === null ? [] : [parsed.current];
+    if ([...named, ...parsed.completed].some((id) => !order.has(id)))
+      return { status: "incompatible", reason: "unknown-step" };
+
+    const evaluated = evaluate();
+    if ("error" in evaluated)
+      return { status: "eligibility-error", ...evaluated };
+    const ids = evaluated.ids;
+    const done = new Set(parsed.completed);
+    const gap = ids.find((id) => !done.has(id));
+    const wanted = parsed.current;
+    const resumable =
+      wanted !== null &&
+      ids.includes(wanted) &&
+      ids.every((id) => rank(id) >= rank(wanted) || done.has(id));
+    const current = resumable ? wanted : (gap ?? null);
+    const complete = ids.length > 0 && current === null;
+    const completed =
+      current === null
+        ? done
+        : new Set([...done].filter((id) => rank(id) < rank(current)));
+    commit({ current, completed, eligible: ids, complete, pending: null });
+    return { status: "restored" };
   }
 
   function subscribe(listener: () => void): () => void {
     if (typeof listener !== "function")
       throw new TypeError("subscribe requires a function.");
+    if (disposed) return () => undefined;
     const entry = () => {
       listener();
     };
@@ -310,6 +397,15 @@ export function createFlow(options: FlowOptions): Flow {
     };
   }
 
+  /** Stops notifications and makes actions inert; reads stay safe. No final notification. */
+  function dispose(): void {
+    if (disposed) return;
+    disposed = true;
+    listeners.clear();
+    model = { ...model, pending: null };
+    state = view();
+  }
+
   return {
     getState: () => state,
     subscribe,
@@ -317,5 +413,8 @@ export function createFlow(options: FlowOptions): Flow {
     back,
     goTo,
     canGoTo,
-  } as unknown as Flow;
+    snapshot,
+    restore,
+    dispose,
+  };
 }

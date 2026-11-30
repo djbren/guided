@@ -20,9 +20,9 @@ pass.
       made while validating or saving; no retries.
 - [x] `back()` and backward-only `goTo()`: no callbacks, clearing later
       completions, and reopening from `complete`.
-- [ ] `snapshot()` and `restore()`: schema, journey ID and revision checks,
+- [x] `snapshot()` and `restore()`: schema, journey ID and revision checks,
       unknown step IDs, `incompatible` reasons and recomputed eligibility.
-- [ ] `dispose()`: idempotent, safe reads, `disposed` outcomes, and callbacks
+- [x] `dispose()`: idempotent, safe reads, `disposed` outcomes, and callbacks
       that settle without committing.
 - [ ] Vue adapter `useFlow`: labelled steps, reactive eligibility for display
       only, the `steps` list with `done`/`current`/`upcoming`, and disposal with
