@@ -24,3 +24,4 @@ specification is in [design.md](design.md).
 | F013 | Snapshots are `{ schema, flow, revision, current, completed }`; `id` and `revision` are required options; restore returns `incompatible` rather than repairing mismatched or unknown progress. |
 | F014 | The Vue adapter is `useFlow({ id, revision, steps, validate, save })` with `{ id, label, eligible? }` steps. Predicates re-evaluate reactively for display only; the current step changes only on a move or restore. |
 | F015 | Removed from the prototype: `invalidateFrom`, `setEligiblePages`, `finish()`, `visited`, the validation redirect and the `stale` outcome. |
+| F016 | `createFlow` rethrows an error from an eligibility predicate, and throws a `TypeError` for a non-boolean result, because construction has no outcome to return it in. After construction, the same failures are `eligibility-error` outcomes. Clarifies the design; set during the first engine slice. |

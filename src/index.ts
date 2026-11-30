@@ -1,5 +1,3 @@
-/**
- * Flow's framework-neutral entry. It exports nothing yet: `createFlow` and its
- * types arrive with the engine (see docs/tasks.md). Nothing here imports Vue.
- */
-export {};
+/** Flow's framework-neutral entry. Nothing here imports Vue. */
+export { createFlow } from "./core/engine.js";
+export type * from "./core/types.js";

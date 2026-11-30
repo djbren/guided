@@ -4,9 +4,9 @@ The work for Flow's first version, in a workable order. Build each task
 test-first against [design.md](design.md). Tick a task only when its checks
 pass.
 
-- [ ] Types: steps, state, snapshot and the outcome unions for `next`,
+- [x] Types: steps, state, snapshot and the outcome unions for `next`,
       `back`/`goTo` and `restore`.
-- [ ] Engine construction: validate the step list (stable, non-empty, unique
+- [x] Engine construction: validate the step list (stable, non-empty, unique
       IDs), require `id` and `revision`, evaluate eligibility, and start
       `active` or `empty`.
 - [ ] State publishing: immutable state replaced only on visible change,
