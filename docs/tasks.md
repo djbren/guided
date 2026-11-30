@@ -24,10 +24,10 @@ pass.
       unknown step IDs, `incompatible` reasons and recomputed eligibility.
 - [x] `dispose()`: idempotent, safe reads, `disposed` outcomes, and callbacks
       that settle without committing.
-- [ ] Vue adapter `useFlow`: labelled steps, reactive eligibility for display
+- [x] Vue adapter `useFlow`: labelled steps, reactive eligibility for display
       only, the `steps` list with `done`/`current`/`upcoming`, and disposal with
       the effect scope.
-- [ ] Packed-consumer check covering both entries with real exports, and a
+- [x] Packed-consumer check covering both entries with real exports, and a
       consumer that uses only the root entry without Vue installed.
 - [ ] Move the project brief builder and equipment setup guide from the frozen
       Flow reference, rewritten against the new API with new storage keys
