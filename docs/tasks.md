@@ -1,0 +1,35 @@
+# Tasks: first version
+
+The work for Flow's first version, in a workable order. Build each task
+test-first against [design.md](design.md). Tick a task only when its checks
+pass.
+
+- [ ] Types: steps, state, snapshot and the outcome unions for `next`,
+      `back`/`goTo` and `restore`.
+- [ ] Engine construction: validate the step list (stable, non-empty, unique
+      IDs), require `id` and `revision`, evaluate eligibility, and start
+      `active` or `empty`.
+- [ ] State publishing: immutable state replaced only on visible change,
+      synchronous `subscribe`, and mutations during notification returning
+      `in-progress`. Port the prototype's tests for these behaviours.
+- [ ] `next()`: eligibility check and forward skip of an ineligible current
+      step, `validate` then `save`, `advanced`, `completed` on the last
+      eligible step, and `blocked`, `validation-error`, `save-error`,
+      `eligibility-error` and `no-applicable-steps`.
+- [ ] One transition at a time: `pending` phases and `in-progress` for calls
+      made while validating or saving; no retries.
+- [ ] `back()` and backward-only `goTo()`: no callbacks, clearing later
+      completions, and reopening from `complete`.
+- [ ] `snapshot()` and `restore()`: schema, journey ID and revision checks,
+      unknown step IDs, `incompatible` reasons and recomputed eligibility.
+- [ ] `dispose()`: idempotent, safe reads, `disposed` outcomes, and callbacks
+      that settle without committing.
+- [ ] Vue adapter `useFlow`: labelled steps, reactive eligibility for display
+      only, the `steps` list with `done`/`current`/`upcoming`, and disposal with
+      the effect scope.
+- [ ] Packed-consumer check covering both entries with real exports, and a
+      consumer that uses only the root entry without Vue installed.
+- [ ] Move the project brief builder and equipment setup guide from the frozen
+      Flow reference, rewritten against the new API with new storage keys
+      (F006, F007).
+- [ ] README usage, including how Flow drives Slides through props and events.

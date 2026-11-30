@@ -1,0 +1,105 @@
+# Design
+
+Flow's canonical product and behaviour specification. It was locked with the
+owner on 30 November 2026 from the design agent's handoff and the earlier
+prototype; changes need an owner decision recorded in
+[decisions.md](decisions.md).
+
+## Boundary
+
+- Flow coordinates a conditional, ordered journey of **steps** for developers
+  building guided journeys, such as an application or intake process.
+- The host owns screens, content, domain data, validation rules, persistence
+  and what happens after completion. Flow renders nothing and stores no host
+  data.
+- Not a workflow or orchestration platform, and not a form UI kit.
+- Vocabulary: **step** (Flow), **slide** (Slides), **page** (a screen the host
+  renders).
+
+## Steps and eligibility
+
+- A journey is an ordered list of steps, each `{ id, eligible? }`. IDs are
+  stable, non-empty and unique.
+- `eligible` is synchronous and side-effect-free, reads host state through a
+  closure, and must not depend on later steps. Omitted means always eligible.
+- Eligibility is evaluated when moving forward and when restoring. Ineligible
+  steps are skipped and do not block completion.
+- If a predicate throws or returns a non-boolean, the action returns
+  `eligibility-error` with the step ID; it is never treated as ineligible.
+
+## Moving
+
+- **`next()`** — evaluates eligibility. If the current step is no longer
+  eligible, it is skipped without validation or saving. Otherwise runs
+  `validate(stepId)`, then `save(stepId)`, then advances to the next eligible
+  step. On the last eligible step it completes the journey.
+- **`back()`** — moves to the previous eligible step. No validation or saving.
+- **`goTo(id)`** — moves to an earlier eligible step only. No validation or
+  saving.
+- Moving back by either action clears completion for every later step; host
+  data is untouched. Later steps validate and save again when revisited.
+- Moving back from `complete` reopens the last step.
+- One transition at a time. Calls during validation or saving return
+  `in-progress`; nothing is cancelled. No automatic retries.
+
+## Callbacks
+
+- `validate(stepId)` returns (or resolves to) `{ valid: true }` or
+  `{ valid: false, issues }`; `issues` is whatever the host wants to show.
+- `save(stepId)` persists the host's data for the step being left.
+- A callback that throws or rejects produces `validation-error` or
+  `save-error` with the original error. Either way the journey stays on the
+  current step.
+
+## Outcomes
+
+Outcomes are values. Only programming mistakes throw (for example a malformed
+step list or duplicate IDs).
+
+| Action | Outcomes |
+| --- | --- |
+| `next()` | `advanced`, `completed`, `blocked` (`issues`), `validation-error` (`error`), `save-error` (`error`), `eligibility-error` (`stepId`, `error`), `in-progress`, `no-applicable-steps`, `unavailable`, `disposed` |
+| `back()`, `goTo(id)` | `moved`, `unavailable`, `in-progress`, `disposed` |
+| `restore(snapshot)` | `restored`, `incompatible` (`reason`), `eligibility-error`, `in-progress`, `disposed` |
+
+## State
+
+An immutable object, replaced only when something visible changes:
+
+- `status`: `active`, `complete` or `empty` (no applicable steps)
+- `pending`: `validating`, `saving` or `null`
+- `current`: the current step ID, or `null`
+- `completed`: completed step IDs
+- `position` and `count` over the eligible steps ("n of m")
+- `canNext`, `canBack`
+- `disposed`
+
+`subscribe(listener)` notifies synchronously after each change and returns an
+unsubscribe function. `dispose()` is idempotent; reads stay safe afterwards.
+
+## Snapshot and restore
+
+- `snapshot()` returns `{ schema: 1, flow, revision, current, completed }`.
+  It holds Flow progress only: no host data and no eligibility results.
+- `id` and `revision` are required options. The host changes `revision`
+  whenever it changes the step definitions.
+- `restore(snapshot)` returns `incompatible` with a reason when the schema,
+  journey ID or revision differ, or when any step ID is unknown. It never resets,
+  remaps or reports success silently. Eligibility is recomputed from current
+  host state.
+
+## Vue adapter
+
+`useFlow({ id, revision, steps, validate, save })`, where each step is
+`{ id, label, eligible? }`. Returns a read-only `state` ref; `steps`, the
+eligible steps each marked `done`, `current` or `upcoming`; the actions
+`next`, `back`, `goTo` and the query `canGoTo`; and `snapshot` and `restore`.
+It is disposed with its Vue effect scope.
+
+## Packages and status
+
+- Two entries: the neutral engine (`createFlow`) at the package root and the
+  Vue adapter (`useFlow`) at `/vue`. No CSS.
+- Package `@brendenchu/flow`, private until a release is chosen.
+- Early development. No public release. Licence: not yet decided. The
+  repository is created in a separate pass.
