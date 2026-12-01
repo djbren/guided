@@ -35,7 +35,7 @@ pass.
 - [x] Move the project brief builder and equipment setup guide from the frozen
       reference, rewritten against the new API with new storage keys, and
       cover them with browser tests (F006, F007, F019–F022).
-- [ ] README usage, including how Flow drives Slides through props and events.
+- [x] README usage, including how Flow drives Slides through props and events.
 
 ## Later
 
