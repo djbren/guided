@@ -169,6 +169,23 @@ describe("configure", () => {
     });
   });
 
+  it("sets current exactly, without a transition, even when undeclared", () => {
+    const deck = make();
+    deck.configure({ current: "z" });
+    expect(deck.getState()).toMatchObject({
+      validity: "invalid-current",
+      current: "z",
+      phase: "idle",
+    });
+    deck.configure({ current: "c" });
+    expect(deck.getState()).toMatchObject({
+      validity: "valid",
+      current: "c",
+      phase: "idle",
+      leaving: null,
+    });
+  });
+
   it("settles a running transition", () => {
     const deck = make();
     deck.next();

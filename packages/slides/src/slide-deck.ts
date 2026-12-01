@@ -1,6 +1,6 @@
 /** Slides' slide state and moves. Behaviour follows docs/design.md. */
 import type {
-  SlideDeck,
+  SlideDeckStore,
   SlideDeckDirection,
   SlideDeckOptions,
   SlideDeckRequest,
@@ -63,7 +63,7 @@ function same(a: SlideDeckState, b: SlideDeckState): boolean {
 }
 
 /** Creates a Slides over ordered slide declarations. */
-export function createSlideDeck(options: SlideDeckOptions): SlideDeck {
+export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
   let declared = readSlides(options.slides);
   let current: string | null =
     options.current === undefined
@@ -190,8 +190,9 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeck {
     commit();
   }
 
-  function configure(changes: Partial<Omit<SlideDeckOptions, "current">>): void {
+  function configure(changes: Partial<SlideDeckOptions>): void {
     if (disposed) return;
+    if (changes.current !== undefined) current = changes.current;
     if (changes.slides !== undefined) declared = readSlides(changes.slides);
     if (changes.loop !== undefined) loop = changes.loop;
     if (changes.canNext !== undefined) allowNext = changes.canNext;

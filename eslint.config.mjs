@@ -26,6 +26,5 @@ export default withVueTs(
         { required: { some: ["nesting", "id"] } },
       ],
     },
-  },
-  prettier,
+  },  prettier,
 );

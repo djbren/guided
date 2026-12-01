@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import * as core from "../src/index.js";
 
-it("exposes createSlideDeck", () => {
-  expect(Object.keys(core)).toEqual(["createSlideDeck"]);
+it("exposes the store, the motion helper and the attribute builders", () => {
+  expect(Object.keys(core).sort()).toEqual([
+    "announcement",
+    "createSlideDeck",
+    "rootAttributes",
+    "settleAfterMotion",
+    "slideAttributes",
+    "slidePhase",
+  ]);
 });

@@ -40,14 +40,14 @@ engine: immutable state, synchronous `subscribe`, and methods that are safe to
 destructure.
 
 ```ts
-createSlideDeck({ slides, current?, loop?, canNext?, canPrevious? }): SlideDeck
+createSlideDeck({ slides, current?, loop?, canNext?, canPrevious? }): SlideDeckStore
 ```
 
 | Member | Behaviour |
 | --- | --- |
 | `getState()` | The current `SlideDeckState`. |
 | `subscribe(listener)` | Notifies synchronously after each visible change; returns an unsubscribe function. |
-| `configure(options)` | Applies new `slides`, `loop`, `canNext` or `canPrevious`, as reactive props change. |
+| `configure(options)` | Applies new `slides`, `loop`, `canNext` or `canPrevious` as reactive props change, settling any transition. A `current` is set exactly, without a transition, even when undeclared (S034). |
 | `request(kind)` | Returns the slide a `SlideDeckRequest` would show, or `null` when it is unavailable. It never moves. |
 | `show(id)` | Moves to `id`, works out the direction and starts a transition. Returns whether it moved (S033). |
 | `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`; `next` and `previous` keep their own direction. |

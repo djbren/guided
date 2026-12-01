@@ -17,9 +17,9 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
 - [x] Core: slide declarations and state: validate `slides`, derive the
       current slide, position, count and validity. The frozen reference's
       foundation state is the starting point (S005, S017, S019).
-- [ ] `<SlideDeck>` rendering: the `#slide` and per-ID slots, mounting only the
+- [x] `<SlideDeck>` rendering: the `#slide` and per-ID slots, mounting only the
       current slide, and an empty or invalid state (S005, S007).
-- [ ] Control: optional `v-model:current`, `next`/`previous`/`go` requests,
+- [x] Control: optional `v-model:current`, `next`/`previous`/`go` requests,
       `can-next`/`can-previous` and `loop` (S006, S010).
 - [ ] Transitions: core phases as `data-slides-phase` and `data-direction`,
       `none`, `fade` and `slide` in CSS, custom names, reduced motion, and the

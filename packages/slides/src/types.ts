@@ -52,13 +52,16 @@ export interface SlideDeckOptions {
   readonly canPrevious?: boolean;
 }
 
-/** A running Slides. Methods are safe to destructure. */
-export interface SlideDeck {
+/** A running Slides store. Methods are safe to destructure. */
+export interface SlideDeckStore {
   readonly getState: () => SlideDeckState;
   /** Notifies synchronously after each visible change; returns an unsubscribe function. */
   readonly subscribe: (listener: () => void) => () => void;
-  /** Applies changed options, settling any running transition. */
-  readonly configure: (options: Partial<Omit<SlideDeckOptions, "current">>) => void;
+  /**
+   * Applies changed options, settling any running transition. A `current` is
+   * set exactly, without a transition, even when it is not declared.
+   */
+  readonly configure: (options: Partial<SlideDeckOptions>) => void;
   /** The slide a request would show, or null when unavailable. Never moves. */
   readonly request: (request: SlideDeckRequest) => string | null;
   /** Moves to a declared slide; returns whether it moved. */

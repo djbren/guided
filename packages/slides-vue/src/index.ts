@@ -1,18 +1,22 @@
 /**
- * Slides' Vue components (`@brendenchu/slides-vue`). `<SlideDeck>` and
- * `<SlideControls>` arrive with the first version.
+ * Slides' Vue components (`@brendenchu/slides-vue`).
  *
  * The core's types are re-exported by name so Vue users install only this
  * package. A wildcard would be bundled into `export *`, advertising core
  * runtime exports this package does not have.
  */
+export { default as SlideDeck } from "./SlideDeck.vue";
+export { default as SlideControls } from "./SlideControls.vue";
+export type { SlideDeckEmptyScope, SlideScope } from "./types.js";
 export type {
-  SlideDeck,
   SlideDeckDirection,
   SlideDeckOptions,
+  SlideDeckAttributes,
   SlideDeckPhase,
   SlideDeckRequest,
+  SlidePhase,
   Slide,
   SlideDeckState,
+  SlideDeckStore,
   SlideDeckValidity,
 } from "@brendenchu/slides";
