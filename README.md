@@ -1,7 +1,7 @@
 # Flow
 
-**Flow — a framework-neutral engine for conditional,
-step-by-step journeys, with a Vue adapter.**
+**Flow — a framework-neutral engine for
+conditional, step-by-step journeys, with a Vue adapter.**
 
 Early development. No public release. Licence: not yet decided.
 
@@ -113,8 +113,6 @@ Neither package depends on the other.
   has no dependencies and imports no framework.
 - `@brendenchu/flow-vue` (`packages/flow-vue`): the Vue adapter. It includes the
   engine and re-exports its types; Vue 3.5 is a peer dependency.
-
-React and Svelte adapters are planned, not built.
 
 ## Demos
 
