@@ -7,14 +7,14 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
       `packages/slides-vue` (`@brendenchu/slides-vue`), with a boundary test and a
       packed-consumer check covering both (S019, S020). Follow the flow
       engine's layout.
-- [ ] Keep the Vue package's declarations type-only for the core: bundling
+- [x] Keep the Vue package's declarations type-only for the core: bundling
       them turns `export type * from "@brendenchu/slides"` into `export *`,
       which would advertise core runtime exports the package does not have.
       Fix before the core gains runtime exports, and cover it in the
       packed-consumer check (S020).
 - [x] Add Playwright with Chromium and a mobile profile, and a browser smoke
       test of the demo page (S014).
-- [ ] Core: slide declarations and state: validate `slides`, derive the
+- [x] Core: slide declarations and state: validate `slides`, derive the
       current slide, position, count and validity. The frozen reference's
       foundation state is the starting point (S005, S017, S019).
 - [ ] `<SlideDeck>` rendering: the `#slide` and per-ID slots, mounting only the

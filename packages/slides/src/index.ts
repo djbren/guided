@@ -1,5 +1,3 @@
-/**
- * Slides' framework-neutral core. It exports nothing yet: `createSlideDeck` and
- * its types arrive with the first version (see docs/design.md).
- */
-export {};
+/** Slides' framework-neutral core. Nothing here imports a framework. */
+export { createSlideDeck } from "./slide-deck.js";
+export type * from "./types.js";

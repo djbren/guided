@@ -49,8 +49,8 @@ createSlideDeck({ slides, current?, loop?, canNext?, canPrevious? }): SlideDeck
 | `subscribe(listener)` | Notifies synchronously after each visible change; returns an unsubscribe function. |
 | `configure(options)` | Applies new `slides`, `loop`, `canNext` or `canPrevious`, as reactive props change. |
 | `request(kind)` | Returns the slide a `SlideDeckRequest` would show, or `null` when it is unavailable. It never moves. |
-| `show(id)` | Moves to `id`, works out the direction and starts a transition. |
-| `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`. |
+| `show(id)` | Moves to `id`, works out the direction and starts a transition. Returns whether it moved (S033). |
+| `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`; `next` and `previous` keep their own direction. |
 | `settle()` | Ends the running transition. |
 | `dispose()` | Idempotent. Stops notifications; reads stay safe. |
 

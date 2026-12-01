@@ -124,9 +124,19 @@ if (typeof core !== "object") throw new Error("Packed core import failed.");`,
   );
   node("core.mjs");
   await writeFile(
+    join(temp, "core.mjs"),
+    `import { createSlideDeck } from ${name};
+const deck = createSlideDeck({ slides: [{ id: "a", label: "A" }, { id: "b", label: "B" }] });
+if (!deck.next() || deck.getState().current !== "b")
+  throw new Error("Packed core failed.");`,
+  );
+  node("core.mjs");
+  await writeFile(
     join(temp, "core.ts"),
-    `import * as core from ${name};
-void core;`,
+    `import { createSlideDeck } from ${name};
+import type { SlideDeckState } from ${name};
+const state: SlideDeckState = createSlideDeck({ slides: [] }).getState();
+void state;`,
   );
   typecheck("core.ts", "ES2023,DOM");
 
@@ -157,6 +167,31 @@ if (typeof components !== "object") throw new Error("Packed Vue import failed.")
 void components;`,
   );
   typecheck("vue.ts", "ES2023,DOM");
+  await writeFile(
+    join(temp, "vue-types.ts"),
+    `import type { Slide, SlideDeckState } from ${entry};
+const slide: Slide = { id: "a", label: "A" };
+const state: SlideDeckState | undefined = undefined;
+void slide;
+void state;`,
+  );
+  typecheck("vue-types.ts", "ES2023,DOM");
+  // The Vue package re-exports the core's types only, never its runtime.
+  await writeFile(
+    join(temp, "vue-runtime.ts"),
+    `import { createSlideDeck } from ${entry};
+void createSlideDeck;`,
+  );
+  let leaked = true;
+  try {
+    typecheck("vue-runtime.ts", "ES2023,DOM");
+  } catch {
+    leaked = false;
+  }
+  if (leaked)
+    throw new Error(
+      `${adapter.name} declarations advertise core runtime exports it does not have.`,
+    );
 
   console.log(
     "Packed contents, the core without Vue, and the Vue package (runtime and types) passed.",

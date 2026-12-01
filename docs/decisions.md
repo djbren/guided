@@ -43,3 +43,4 @@ settled the open points of [design.md](design.md) when it was locked.
 | S030 | **Slide labels.** Each slide group is labelled "n of m"; the slide's `label` is used in the live announcement, "Slide n of m: label". Refines S011. |
 | S031 | **Announcements.** The live region announces only moves the user made with the controls, keys or a swipe, including requests a bound parent applies; never the first render or changes the host makes. Refines S011. |
 | S032 | **Default transition.** Without a `transition` prop, Slides uses `fade`. |
+| S033 | `show`, `next`, `previous` and `go` return whether they moved. `next` and `previous` take their direction from the request, so two looping slides still travel the way the user asked. Clarifies the design; set during the first core slice. |
