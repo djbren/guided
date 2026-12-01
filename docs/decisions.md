@@ -5,7 +5,7 @@ changes an earlier one says so, and the earlier entry is marked superseded.
 
 F001–F014 were settled with the owner on 30 November 2026, when the combined
 prototype was split into
-Slides and this engine. The full
+Slides and this engine. F017–F022 followed the same day. The full
 specification is in [design.md](design.md).
 
 | ID | Decision |
@@ -28,3 +28,7 @@ specification is in [design.md](design.md).
 | F016 | `createFlow` rethrows an error from an eligibility predicate, and throws a `TypeError` for a non-boolean result, because construction has no outcome to return it in. After construction, the same failures are `eligibility-error` outcomes. Clarifies the design; set during the first engine slice. |
 | F017 | Flow is a monorepo of npm workspaces with one package per layer: the engine `@brendenchu/flow` in `packages/flow` and the Vue adapter `@brendenchu/flow-vue` in `packages/flow-vue`. The adapter depends on exactly the same engine version, re-exports the engine's types so Vue users install one package, and has Vue as an ordinary peer. Versions move in lockstep. Tooling is npm workspaces only, with one root `npm run check`; no Turborepo, Nx or Changesets until a release needs them. Supersedes F002. |
 | F018 | Vue is the first and, for the first version, only framework. React (`useFlow` on `useSyncExternalStore`) and Svelte (a readable store) adapters are planned as further packages, built when the owner decides a real project needs them, not before. Slides follows the same model. |
+| F019 | `back()` and `goTo()` are synchronous and return their outcome directly, because they call no host callbacks. Only `next()` returns a promise. |
+| F020 | `restore()` resumes at the saved step only when every earlier eligible step is complete; otherwise it resumes at the first incomplete eligible step, such as one that became eligible after the snapshot. Completions at or after the resume point are cleared. |
+| F021 | In an `empty` journey, once a step becomes eligible, `next()` moves to the first eligible step and returns `advanced` without calling `validate` or `save`, because no step is being left. |
+| F022 | A completed step that becomes ineligible keeps its completion: it stays in `state.completed` and in snapshots, but is left out of `count`, `position` and the Vue adapter's `steps`. If it becomes eligible again, it is still done. |

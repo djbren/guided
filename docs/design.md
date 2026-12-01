@@ -24,6 +24,9 @@ prototype; changes need an owner decision recorded in
   closure, and must not depend on later steps. Omitted means always eligible.
 - Eligibility is evaluated when moving forward and when restoring. Ineligible
   steps are skipped and do not block completion.
+- A completed step that becomes ineligible keeps its completion: it stays in
+  `completed` and in snapshots but is left out of `position`, `count` and the
+  adapter's `steps`. If it becomes eligible again, it is still done (F022).
 - If a predicate throws or returns a non-boolean, the action returns
   `eligibility-error` with the step ID; it is never treated as ineligible.
 
@@ -32,13 +35,17 @@ prototype; changes need an owner decision recorded in
 - **`next()`** — evaluates eligibility. If the current step is no longer
   eligible, it is skipped without validation or saving. Otherwise runs
   `validate(stepId)`, then `save(stepId)`, then advances to the next eligible
-  step. On the last eligible step it completes the journey.
+  step. On the last eligible step it completes the journey. In an `empty`
+  journey, once a step becomes eligible, it moves to the first eligible step
+  without validation or saving, because no step is being left (F021).
 - **`back()`** — moves to the previous eligible step. No validation or saving.
 - **`goTo(id)`** — moves to an earlier eligible step only. No validation or
   saving.
 - Moving back by either action clears completion for every later step; host
   data is untouched. Later steps validate and save again when revisited.
 - Moving back from `complete` reopens the last step.
+- `back()` and `goTo()` are synchronous and return their outcome directly;
+  only `next()` returns a promise (F019).
 - One transition at a time. Calls during validation or saving return
   `in-progress`; nothing is cancelled. No automatic retries.
 
@@ -87,6 +94,9 @@ unsubscribe function. `dispose()` is idempotent; reads stay safe afterwards.
   journey ID or revision differ, or when any step ID is unknown. It never resets,
   remaps or reports success silently. Eligibility is recomputed from current
   host state.
+- It resumes at the saved step only when every earlier eligible step is
+  complete; otherwise at the first incomplete eligible step. Completions at or
+  after the resume point are cleared (F020).
 
 ## Vue adapter
 

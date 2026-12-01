@@ -5,6 +5,8 @@ step-by-step journeys, with a Vue adapter.**
 
 Early development. No public release. Licence: not yet decided.
 
+Works with Slides.
+
 Flow coordinates a journey through ordered steps: which steps apply, when the
 user may move forward, and when the journey is complete. Your application owns
 the screens, content, data, validation rules and storage; Flow renders
