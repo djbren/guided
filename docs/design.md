@@ -105,9 +105,10 @@ Without a `current` option, the first slide is shown.
 
 ## Input
 
-- Left, Right, Home and End move while focus is inside the root (S009). Keys
-  are ignored while focus is in a text field, select, slider or editable
-  content, so typing never changes the slide.
+- Left, Right, Home and End move while focus is inside the root (S009),
+  including on buttons inside a slide. Keys are ignored while focus is in any
+  input (text fields, sliders, radios and the rest), a text area, a select or
+  editable content, so their own arrow keys keep working (S028, S035).
 - A horizontal pointer swipe of at least 48 px, when it is more horizontal
   than vertical, requests `next` or `previous`. Swipes that start on a form
   control are ignored. Swiping is on by default and is turned off with

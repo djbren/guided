@@ -1,0 +1,147 @@
+/*
+ * Slides' optional stylesheet: layout, the built-in transitions and default
+ * controls. Theme it with the --slides-* custom properties below. Slides works
+ * unstyled; nothing here is required. See docs/design.md, "Styling".
+ */
+
+.slides {
+  --slides-duration: 300ms;
+  --slides-easing: ease;
+  --slides-gap: 0.75rem;
+  --slides-focus: currentColor;
+}
+
+/* Slides share one grid cell, so a leaving and an entering slide overlap. */
+.slides-viewport {
+  display: grid;
+  overflow: clip;
+  /* Keep vertical scrolling; horizontal movement is Slides' swipe. */
+  touch-action: pan-y;
+}
+
+.slides-viewport:focus-visible {
+  outline: 2px solid var(--slides-focus);
+  outline-offset: 2px;
+}
+
+.slides-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.slides-slide[data-slides-phase="leaving"] {
+  pointer-events: none;
+}
+
+/* fade */
+.slides[data-slides-transition="fade"] .slides-slide[data-slides-phase="entering"] {
+  animation: slides-fade-in var(--slides-duration) var(--slides-easing) both;
+}
+
+.slides[data-slides-transition="fade"] .slides-slide[data-slides-phase="leaving"] {
+  animation: slides-fade-out var(--slides-duration) var(--slides-easing) both;
+}
+
+/* slide: forward travel enters from the right and leaves to the left. */
+.slides[data-slides-transition="slide"]
+  .slides-slide[data-slides-phase="entering"] {
+  animation: slides-enter-next var(--slides-duration) var(--slides-easing) both;
+}
+
+.slides[data-slides-transition="slide"] .slides-slide[data-slides-phase="leaving"] {
+  animation: slides-leave-next var(--slides-duration) var(--slides-easing) both;
+}
+
+.slides[data-slides-transition="slide"][data-direction="previous"]
+  .slides-slide[data-slides-phase="entering"] {
+  animation-name: slides-enter-previous;
+}
+
+.slides[data-slides-transition="slide"][data-direction="previous"]
+  .slides-slide[data-slides-phase="leaving"] {
+  animation-name: slides-leave-previous;
+}
+
+/* Reduced motion: slide falls back to fade, and fade to none (S021). */
+@media (prefers-reduced-motion: reduce) {
+  .slides[data-slides-transition="slide"]
+    .slides-slide[data-slides-phase="entering"],
+  .slides[data-slides-transition="slide"][data-direction="previous"]
+    .slides-slide[data-slides-phase="entering"] {
+    animation-name: slides-fade-in;
+  }
+
+  .slides[data-slides-transition="slide"]
+    .slides-slide[data-slides-phase="leaving"],
+  .slides[data-slides-transition="slide"][data-direction="previous"]
+    .slides-slide[data-slides-phase="leaving"] {
+    animation-name: slides-fade-out;
+  }
+
+  .slides[data-slides-transition="fade"] .slides-slide[data-slides-phase] {
+    animation: none;
+  }
+}
+
+@keyframes slides-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slides-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slides-enter-next {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slides-leave-next {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slides-enter-previous {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slides-leave-previous {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Default controls */
+.slides-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--slides-gap);
+  margin-top: var(--slides-gap);
+}
+
+.slides-controls button:focus-visible {
+  outline: 2px solid var(--slides-focus);
+  outline-offset: 2px;
+}
+
+/* The live region is read aloud, never shown. */
+.slides-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

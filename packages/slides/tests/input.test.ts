@@ -87,6 +87,12 @@ describe("keys", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it("handles keys while focus is on a button inside a slide", () => {
+    const { root, requests } = setup();
+    key(find(root, "button"), "ArrowRight");
+    expect(requests).toEqual([{ type: "next" }]);
+  });
+
   it("ignores keys pressed with a modifier, and other keys", () => {
     const { root, requests } = setup();
     key(root, "ArrowRight", { altKey: true });

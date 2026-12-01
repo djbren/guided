@@ -11,13 +11,15 @@
   "files": [
     "dist/**/*.js",
     "dist/**/*.d.ts",
+    "style.css",
     "README.md"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./style.css": "./style.css"
   },
   "types": "./dist/index.d.ts",
   "scripts": {

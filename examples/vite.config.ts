@@ -12,6 +12,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@brendenchu\/slides-vue\/style\.css$/,
+        replacement: source("slides/style.css"),
+      },
+      {
         find: /^@brendenchu\/slides-vue$/,
         replacement: source("slides-vue/src/index.ts"),
       },
@@ -21,5 +25,10 @@ export default defineConfig({
       },
     ],
   },
-  build: { outDir: "dist" },
+  build: {
+    outDir: "dist",
+    rolldownOptions: {
+      input: { index: "index.html", harness: "harness.html" },
+    },
+  },
 });

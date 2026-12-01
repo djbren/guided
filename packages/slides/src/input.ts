@@ -15,12 +15,14 @@ export interface SlideDeckInputOptions {
 /** The minimum horizontal travel for a swipe, in CSS pixels (S029). */
 export const swipeThreshold = 48;
 
-/** Elements where keys belong to the field and swipes never start (S028, S029). */
-const fields =
-  'input, textarea, select, button, [contenteditable]:not([contenteditable="false"])';
+const editable = '[contenteditable]:not([contenteditable="false"])';
+/** Where arrow, Home and End keys belong to the element (S028). */
+const keyFields = `input, textarea, select, ${editable}`;
+/** Form controls, where a press never starts a swipe (S029). */
+const swipeFields = `input, textarea, select, button, ${editable}`;
 
-function inField(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(fields) !== null;
+function within(target: EventTarget | null, selector: string): boolean {
+  return target instanceof Element && target.closest(selector) !== null;
 }
 
 /** Attaches key and swipe handling to a Slides' root. Returns a detach function. */
@@ -30,7 +32,7 @@ export function attachInput(
 ): () => void {
   function keydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (inField(event.target)) return;
+    if (within(event.target, keyFields)) return;
     const { slides } = options.getState();
     const edge = { Home: slides.at(0), End: slides.at(-1) }[event.key];
     let request: SlideDeckRequest | undefined;
@@ -45,7 +47,7 @@ export function attachInput(
   let start: { id: number; x: number; y: number } | undefined;
   function pointerdown(event: PointerEvent): void {
     start =
-      options.swipe() && !inField(event.target)
+      options.swipe() && !within(event.target, swipeFields)
         ? { id: event.pointerId, x: event.clientX, y: event.clientY }
         : undefined;
   }

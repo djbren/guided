@@ -80,11 +80,19 @@ try {
     const found = packed.find((entry) => entry.name === name);
     if (!found) throw new Error(`npm pack produced no ${name} artifact.`);
     const paths = found.files.map((file) => file.path);
-    for (const required of ["dist/index.js", "dist/index.d.ts", "README.md"])
+    for (const required of [
+      "dist/index.js",
+      "dist/index.d.ts",
+      "README.md",
+      name === core.name ? "style.css" : "dist/style.css",
+    ])
       if (!paths.includes(required))
         throw new Error(`${name} is missing ${required}.`);
     if (
-      paths.some((path) => !/^(dist\/|README\.md$|package\.json$)/.test(path))
+      paths.some(
+        (path) =>
+          !/^(dist\/|style\.css$|README\.md$|package\.json$)/.test(path),
+      )
     )
       throw new Error(`${name} has unexpected contents.`);
     return join(temp, found.filename);
@@ -192,6 +200,26 @@ void createSlideDeck;`,
     throw new Error(
       `${adapter.name} declarations advertise core runtime exports it does not have.`,
     );
+
+  // Both packages export the same stylesheet, and no JavaScript loads CSS.
+  const styles = await Promise.all(
+    [core.name, adapter.name].map((pkg) =>
+      readFile(
+        new URL(import.meta.resolve(`${pkg}/style.css`, `file://${temp}/`)),
+        "utf8",
+      ),
+    ),
+  );
+  if (!styles[0] || styles[0] !== styles[1])
+    throw new Error("The two packages' style.css differ.");
+  for (const pkg of ["@brendenchu/slides", "@brendenchu/slides-vue"]) {
+    const script = await readFile(
+      join(temp, "node_modules", pkg, "dist/index.js"),
+      "utf8",
+    );
+    if (/\.css\b/.test(script))
+      throw new Error(`${pkg} JavaScript refers to CSS.`);
+  }
 
   console.log(
     "Packed contents, the core without Vue, and the Vue package (runtime and types) passed.",

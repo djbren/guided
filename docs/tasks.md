@@ -21,14 +21,14 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
       current slide, and an empty or invalid state (S005, S007).
 - [x] Control: optional `v-model:current`, `next`/`previous`/`go` requests,
       `can-next`/`can-previous` and `loop` (S006, S010).
-- [ ] Transitions: core phases as `data-slides-phase` and `data-direction`,
+- [x] Transitions: core phases as `data-slides-phase` and `data-direction`,
       `none`, `fade` and `slide` in CSS, custom names, reduced motion, and the
       outgoing slide's lifetime (S007, S021).
 - [x] Input: keyboard and pointer swipe, attached by the core (S009, S019).
-- [ ] Accessibility: carousel roles and labels, the live region and focus
+- [x] Accessibility: carousel roles and labels, the live region and focus
       behaviour, tested in a browser (S011).
-- [ ] `<SlideControls>`: previous, next and "n of m" (S004, S011).
-- [ ] `style.css` in the core package, re-exported by `slides-vue`, with the
+- [x] `<SlideControls>`: previous, next and "n of m" (S004, S011).
+- [x] `style.css` in the core package, re-exported by `slides-vue`, with the
       packed-consumer check covering both (S013, S020).
 - [ ] Server rendering and hydration test (S012).
 - [ ] Demos: an image gallery and a deck of content blocks (S015).
