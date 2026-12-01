@@ -11,7 +11,7 @@ specification is in [design.md](design.md).
 | ID | Decision |
 | --- | --- |
 | F001 | **Wording refined by F009 ("step", not "page").** Flow is its own product: conditional, step-by-step page navigation (eligibility, validation before moving forward, saving). It is the companion to Slides, which shows slides; Flow does no presentation. |
-| F002 | A framework-neutral engine (`createFlow`) is the root entry, and a Vue adapter (`useFlow`) is a `/vue` entry. Two entries; no CSS. |
+| F002 | **Superseded by F017.** A framework-neutral engine (`createFlow`) is the root entry, and a Vue adapter (`useFlow`) is a `/vue` entry. Two entries; no CSS. |
 | F003 | **Superseded by F010.** The engine and adapter carry over from the frozen repository with their tests, copied into a fresh repository with a note of their origin, not with their history. Package decisions P009–P029 become Flow's first decision entries, summarised. |
 | F004 | `useConditionalFlow` does not carry over. API names stay descriptive (`createFlow`, `useFlow`) whatever the product is called. |
 | F005 | Flow and Slides do not depend on each other. They connect through Slides' props and events; both READMEs show the binding as an example. There is no adapter package. |
@@ -26,3 +26,5 @@ specification is in [design.md](design.md).
 | F014 | The Vue adapter is `useFlow({ id, revision, steps, validate, save })` with `{ id, label, eligible? }` steps. Predicates re-evaluate reactively for display only; the current step changes only on a move or restore. |
 | F015 | Removed from the prototype: `invalidateFrom`, `setEligiblePages`, `finish()`, `visited`, the validation redirect and the `stale` outcome. |
 | F016 | `createFlow` rethrows an error from an eligibility predicate, and throws a `TypeError` for a non-boolean result, because construction has no outcome to return it in. After construction, the same failures are `eligibility-error` outcomes. Clarifies the design; set during the first engine slice. |
+| F017 | Flow is a monorepo of npm workspaces with one package per layer: the engine `@brendenchu/flow` in `packages/flow` and the Vue adapter `@brendenchu/flow-vue` in `packages/flow-vue`. The adapter depends on exactly the same engine version, re-exports the engine's types so Vue users install one package, and has Vue as an ordinary peer. Versions move in lockstep. Tooling is npm workspaces only, with one root `npm run check`; no Turborepo, Nx or Changesets until a release needs them. Supersedes F002. |
+| F018 | Vue is the first and, for the first version, only framework. React (`useFlow` on `useSyncExternalStore`) and Svelte (a readable store) adapters are planned as further packages, built when the owner decides a real project needs them, not before. Slides follows the same model. |

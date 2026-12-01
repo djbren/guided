@@ -1,9 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 
-const source = join(import.meta.dirname, "..", "src");
-const vueImport = /\bfrom\s+["']vue["']|\bimport\s*\(\s*["']vue["']\s*\)/;
+const packages = join(import.meta.dirname, "..", "packages");
+const specifier =
+  /\bfrom\s+["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 
 async function files(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -16,12 +17,24 @@ async function files(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-it("keeps Vue imports inside src/vue", async () => {
-  const offenders: string[] = [];
-  for (const path of await files(source)) {
-    const name = relative(source, path);
-    if (name.startsWith("vue")) continue;
-    if (vueImport.test(await readFile(path, "utf8"))) offenders.push(name);
-  }
-  expect(offenders).toEqual([]);
+/**
+ * Every specifier a package's source imports, except paths inside its own
+ * source folder. A path that climbs out of it is reported too.
+ */
+async function imports(name: string): Promise<string[]> {
+  const found = new Set<string>();
+  for (const path of await files(join(packages, name, "src")))
+    for (const match of (await readFile(path, "utf8")).matchAll(specifier)) {
+      const target = match[1] ?? match[2] ?? "";
+      if (!target.startsWith("./")) found.add(target);
+    }
+  return [...found].sort();
+}
+
+it("keeps the engine free of every import outside itself", async () => {
+  expect(await imports("flow")).toEqual([]);
+});
+
+it("lets the Vue adapter reach the engine only through its package name", async () => {
+  expect(await imports("flow-vue")).toEqual(["@brendenchu/flow", "vue"]);
 });

@@ -1,20 +1,12 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "lib": ["ES2023", "DOM"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "types": ["node"]
+    // Type checks and tests read the engine's source, so they need no build.
+    "paths": { "@brendenchu/flow": ["./packages/flow/src/index.ts"] }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["profiles"]
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "tests/**/*.ts"
+  ]
 }

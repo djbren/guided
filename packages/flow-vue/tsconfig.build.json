@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [],
+    "lib": ["ES2023"],
+    // Vue's declarations reference DOM types. The adapter's own source still
+    // builds without DOM globals; `npm run types` checks everything in full.
+    // The engine resolves to its built package, so build it first.
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
+}

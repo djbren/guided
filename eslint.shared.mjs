@@ -45,6 +45,7 @@ export default [
       "*.{js,mjs,ts}",
       "scripts/**/*.{js,mjs,ts}",
       "tests/**/*.{js,mjs,ts}",
+      "packages/*/tests/**/*.{js,mjs,ts}",
     ],
     languageOptions: { globals: globals.node },
   },

@@ -29,7 +29,18 @@ pass.
       the effect scope.
 - [x] Packed-consumer check covering both entries with real exports, and a
       consumer that uses only the root entry without Vue installed.
+- [x] Split into npm workspaces: the engine and the Vue adapter as separate
+      packages, with the boundary and packed-consumer checks covering both
+      (F017).
 - [ ] Move the project brief builder and equipment setup guide from the frozen
       Flow reference, rewritten against the new API with new storage keys
       (F006, F007).
 - [ ] README usage, including how Flow drives Slides through props and events.
+
+## Later
+
+Not part of the first version; built when the owner decides a project needs
+them (F018).
+
+- [ ] React adapter package: `useFlow` on `useSyncExternalStore`.
+- [ ] Svelte adapter package: a readable store over the engine.

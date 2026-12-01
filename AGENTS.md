@@ -2,6 +2,8 @@
 
 Flow is a framework-neutral engine for conditional, step-by-step journeys,
 with a Vue adapter. It is an independent repository; keep it self-contained.
+It holds npm workspaces: the engine in `packages/flow` and the Vue adapter in
+`packages/flow-vue`. Run scripts from the root.
 
 - Read [docs/design.md](docs/design.md), [docs/decisions.md](docs/decisions.md)
   and [docs/tasks.md](docs/tasks.md) before changing behaviour. The design is
@@ -9,7 +11,9 @@ with a Vue adapter. It is an independent repository; keep it self-contained.
   the design in the same commit.
 - Build test-first: write a failing test for a rule in the design before the
   code that satisfies it.
-- Nothing outside `src/vue/` imports Vue; `tests/boundary.test.ts` enforces it.
+- The engine imports nothing outside itself, and the adapter reaches it only
+  as `@brendenchu/flow`; `tests/boundary.test.ts` enforces both. Packages
+  share one version and move in lockstep.
 - Flow renders nothing and stores no host data. Its unit is a **step**; do not
   use "slide" (Slides' word) or "page" (a host screen) for it.
 - Use the pinned runtime and local tools. TypeScript 6.0.3 is the supported

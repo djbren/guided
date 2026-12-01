@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { effectScope, nextTick, reactive } from "vue";
-import { useFlow } from "../src/vue/index.js";
-import type { UseFlowOptions } from "../src/vue/index.js";
+import { useFlow } from "../src/index.js";
+import type { UseFlowOptions } from "../src/index.js";
 
 const identity = { id: "intake", revision: "1" } as const;
 

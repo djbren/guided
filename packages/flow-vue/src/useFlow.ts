@@ -7,8 +7,13 @@ import {
   shallowRef,
 } from "vue";
 import type { ComputedRef, Ref } from "vue";
-import { createFlow } from "../core/engine.js";
-import type { Flow, FlowOptions, FlowState, FlowStep } from "../core/types.js";
+import { createFlow } from "@brendenchu/flow";
+import type {
+  Flow,
+  FlowOptions,
+  FlowState,
+  FlowStep,
+} from "@brendenchu/flow";
 
 /** A step with the label a progress display needs. */
 export interface UseFlowStep extends FlowStep {

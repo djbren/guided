@@ -98,8 +98,11 @@ It is disposed with its Vue effect scope.
 
 ## Packages and status
 
-- Two entries: the neutral engine (`createFlow`) at the package root and the
-  Vue adapter (`useFlow`) at `/vue`. No CSS.
-- Package `@brendenchu/flow`, private until a release is chosen.
-- Early development. No public release. Licence: not yet decided. The
-  repository is created in a separate pass.
+- Two packages in one repository (F017): the engine `@brendenchu/flow`
+  (`createFlow` and the types), which imports nothing, and the Vue adapter
+  `@brendenchu/flow-vue` (`useFlow`), which depends on the same engine
+  version and re-exports its types. No CSS.
+- Vue is the only framework in the first version. React and Svelte adapters
+  are planned as further packages, built when needed (F018).
+- Both packages are private until a release is chosen.
+- Early development. No public release. Licence: not yet decided.
