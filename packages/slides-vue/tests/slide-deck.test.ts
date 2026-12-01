@@ -203,6 +203,68 @@ describe("<SlideDeck> transitions", () => {
   });
 });
 
+describe("<SlideDeck> input", () => {
+  const key = (wrapper: ReturnType<typeof render>, name: string) =>
+    wrapper.get(".slides").trigger("keydown", { key: name });
+  const swipe = async (wrapper: ReturnType<typeof render>, dx: number) => {
+    const root = wrapper.get(".slides");
+    await root.trigger("pointerdown", {
+      clientX: 200,
+      clientY: 0,
+      pointerId: 1,
+    });
+    await root.trigger("pointerup", {
+      clientX: 200 + dx,
+      clientY: 0,
+      pointerId: 1,
+    });
+  };
+
+  it("handles keys as requests under the control rules", async () => {
+    const wrapper = render();
+    await key(wrapper, "End");
+    expect(wrapper.emitted("go")).toEqual([["c"]]);
+    expect(shown(wrapper)).toEqual(["Gamma"]);
+    const bound = render({ current: "a" });
+    await key(bound, "ArrowRight");
+    expect(bound.emitted("next")).toHaveLength(1);
+    expect(shown(bound)).toEqual(["Alpha"]);
+  });
+
+  it("handles swipes unless swipe is off", async () => {
+    const wrapper = render();
+    await swipe(wrapper, -80);
+    expect(shown(wrapper)).toEqual(["Beta"]);
+    const still = render({ swipe: false });
+    await swipe(still, -80);
+    expect(still.emitted("next")).toBeUndefined();
+  });
+
+  it("moves focus to the viewport when the focused slide leaves", async () => {
+    const wrapper = render(
+      {},
+      {
+        slide: ({ slide }: { slide: { label: string } }) =>
+          h("button", { type: "button" }, slide.label),
+      },
+    );
+    const inside = wrapper.get(".slides-slide button").element as HTMLElement;
+    inside.focus();
+    await key(wrapper, "ArrowRight");
+    await nextTick();
+    expect(document.activeElement).toBe(wrapper.get(".slides-viewport").element);
+  });
+
+  it("leaves focus on the control used", async () => {
+    const wrapper = render();
+    const control = wrapper.get("button.slides-next").element as HTMLElement;
+    control.focus();
+    await next(wrapper);
+    await nextTick();
+    expect(document.activeElement).toBe(control);
+  });
+});
+
 describe("<SlideDeck> announcements", () => {
   it("announces moves the user makes, not the first render or host changes", async () => {
     const wrapper = render({ current: "a" });

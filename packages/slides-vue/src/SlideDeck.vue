@@ -13,6 +13,7 @@ import {
 } from "vue";
 import {
   announcement as announce,
+  attachInput,
   createSlideDeck,
   rootAttributes,
   settleAfterMotion,
@@ -65,6 +66,7 @@ const unsubscribe = deck.subscribe(() => {
 const bound = computed(() => props.current !== undefined);
 const id = useId();
 const viewportId = `${id}-viewport`;
+const root = ref<HTMLElement>();
 const viewport = ref<HTMLElement>();
 const announcement = ref("");
 /** The last request the user made, until its target is shown. */
@@ -75,6 +77,7 @@ let requested: SlideDeckRequest & { readonly target: string } = {
 };
 let mounted = false;
 let cancelMotion: (() => void) | undefined;
+let detachInput: (() => void) | undefined;
 
 watch(
   () => [props.slides, props.loop, props.canNext, props.canPrevious] as const,
@@ -122,7 +125,14 @@ watch(
     cancelMotion?.();
     cancelMotion = undefined;
     if (!moving || !mounted) return;
+    // Before rendering, while the outgoing slide is still focusable: browsers
+    // drop focus from an element as soon as it becomes inert (S011).
+    const outgoing = viewport.value?.querySelector(
+      `[data-slides-slide="${CSS.escape(state.value.leaving ?? "")}"]`,
+    );
+    const rescue = outgoing?.contains(document.activeElement) ?? false;
     await nextTick();
+    if (rescue) viewport.value?.focus({ preventScroll: true });
     const elements = viewport.value?.querySelectorAll("[data-slides-phase]");
     cancelMotion = settleAfterMotion([...(elements ?? [])], () => {
       cancelMotion = undefined;
@@ -147,8 +157,15 @@ provide(slideDeckContext, {
 });
 onMounted(() => {
   mounted = true;
+  if (root.value)
+    detachInput = attachInput(root.value, {
+      getState: deck.getState,
+      request,
+      swipe: () => props.swipe,
+    });
 });
 onBeforeUnmount(() => {
+  detachInput?.();
   cancelMotion?.();
   unsubscribe();
   deck.dispose();
@@ -158,6 +175,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     :id="id"
+    ref="root"
     class="slides"
     v-bind="rootAttributes(state, { label, transition })"
   >

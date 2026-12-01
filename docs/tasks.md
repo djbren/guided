@@ -24,7 +24,7 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
 - [ ] Transitions: core phases as `data-slides-phase` and `data-direction`,
       `none`, `fade` and `slide` in CSS, custom names, reduced motion, and the
       outgoing slide's lifetime (S007, S021).
-- [ ] Input: keyboard and pointer swipe, attached by the core (S009, S019).
+- [x] Input: keyboard and pointer swipe, attached by the core (S009, S019).
 - [ ] Accessibility: carousel roles and labels, the live region and focus
       behaviour, tested in a browser (S011).
 - [ ] `<SlideControls>`: previous, next and "n of m" (S004, S011).
