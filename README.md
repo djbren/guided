@@ -5,6 +5,8 @@ sequence, with transitions.**
 
 Early development. No public release. Licence: not yet decided.
 
+Works with Flow.
+
 Slides shows one slide at a time, in order, and moves between slides with a
 transition. A slide can be an image, a block of content or anything else a Vue
 slot can render.

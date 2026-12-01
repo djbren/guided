@@ -4,7 +4,7 @@ Numbered decisions for Slides. Entries are not renumbered; a later entry that
 changes an earlier one says so, and the earlier entry is marked superseded.
 
 S001–S018 were settled with the owner on 30 November 2026, when the combined
-project (now the frozen Flow prototype) was split into Slides and a separate
+project (now the flow and deck archive) was split into Slides and a separate
 step engine. S019–S023 followed the same day, when the owner
 chose a framework-neutral core with one package per framework.
 
