@@ -9,6 +9,7 @@ import DeckDemo from "./DeckDemo.vue";
     <p>
       Fictional content. Slides change with the buttons, arrow keys or a swipe.
     </p>
+    <p><a href="/fullscreen.html">Full-viewport deck</a></p>
   </header>
   <GalleryDemo />
   <DeckDemo />

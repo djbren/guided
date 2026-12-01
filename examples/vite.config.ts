@@ -28,7 +28,11 @@ export default defineConfig({
   build: {
     outDir: "dist",
     rolldownOptions: {
-      input: { index: "index.html", harness: "harness.html" },
+      input: {
+        index: "index.html",
+        harness: "harness.html",
+        fullscreen: "fullscreen.html",
+      },
     },
   },
 });

@@ -36,3 +36,27 @@ test("the deck follows its contents list and its controls", async ({
   await expect(deck.getByRole("heading", { name: "Next steps" })).toBeVisible();
   await expect(deck.locator(".slides-position")).toHaveText("4 of 4");
 });
+
+test("the full-viewport deck fills the window and never scrolls", async ({
+  page,
+}) => {
+  await page.goto("/fullscreen.html");
+  const size = page.viewportSize();
+  if (!size) throw new Error("No viewport size.");
+  const box = await page.locator(".slides-viewport").boundingBox();
+  expect(box?.width).toBeCloseTo(size.width, 0);
+  expect(box?.height).toBeCloseTo(size.height, 0);
+  await expect(page.locator(".slides-viewport")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("heading", { name: "The problem", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".slides-slide")).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= window.innerWidth &&
+        document.documentElement.scrollHeight <= window.innerHeight,
+    ),
+  ).toBe(true);
+});

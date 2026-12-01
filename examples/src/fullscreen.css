@@ -1,0 +1,82 @@
+/* Demo-only layout: the deck fills the browser window. */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: system-ui, sans-serif;
+  color: #ffffff;
+  background: #10202f;
+  overflow: hidden;
+}
+.fill,
+.fill .slides {
+  height: 100dvh;
+}
+.fill .slides {
+  display: grid;
+  grid-template-rows: 1fr;
+  --slides-duration: 450ms;
+  --slides-focus: #ffffff;
+}
+.fill .slides-viewport,
+.fill .slides-slide {
+  height: 100%;
+  min-height: 0;
+}
+.fill .slides-viewport:focus-visible {
+  outline-offset: -4px;
+}
+.screen {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: 2rem clamp(1.5rem, 8vw, 8rem) 6rem;
+}
+.screen h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1.1;
+}
+.screen p {
+  max-width: 40rem;
+  margin: 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+}
+.screen .count {
+  margin-top: 2rem;
+  opacity: 0.7;
+  font-size: 1rem;
+}
+.screen-title {
+  background: linear-gradient(135deg, #1f4f74, #10202f);
+}
+.screen-problem {
+  background: linear-gradient(135deg, #6b3a2e, #10202f);
+}
+.screen-idea {
+  background: linear-gradient(135deg, #2e6b47, #10202f);
+}
+.screen-thanks {
+  background: linear-gradient(135deg, #4a3a78, #10202f);
+}
+/* Controls overlaid at the bottom of the window. */
+.fill .slides-controls {
+  position: fixed;
+  inset: auto 0 1.25rem;
+  margin: 0;
+}
+.fill .slides-controls button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
+  color: #ffffff;
+  background: rgb(0 0 0 / 35%);
+}
+.fill .slides-controls button:disabled {
+  opacity: 0.4;
+}
