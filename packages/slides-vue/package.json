@@ -1,0 +1,35 @@
+{
+  "name": "@brendenchu/slides-vue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Vue component for showing slides in sequence, with transitions. Early development. No public release.",
+  "engines": {
+    "node": ">=26.13.1 <27",
+    "npm": ">=11.20.0 <12"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "vite build --config vite.library.config.ts && vue-tsc -p tsconfig.build.json && rollup -c rollup.types.config.mjs"
+  },
+  "dependencies": {
+    "@brendenchu/slides": "0.0.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "vue": "3.5.46"
+  }
+}

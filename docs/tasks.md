@@ -3,10 +3,15 @@
 The work for Slides' first version, in a workable order. Tick a task only when
 its checks pass. Decisions are in [decisions.md](decisions.md).
 
-- [ ] Split into npm workspaces: `packages/slides` (`@brendenchu/slides`) and
+- [x] Split into npm workspaces: `packages/slides` (`@brendenchu/slides`) and
       `packages/slides-vue` (`@brendenchu/slides-vue`), with a boundary test and a
       packed-consumer check covering both (S019, S020). Follow the flow
       engine's layout.
+- [ ] Keep the Vue package's declarations type-only for the core: bundling
+      them turns `export type * from "@brendenchu/slides"` into `export *`,
+      which would advertise core runtime exports the package does not have.
+      Fix before the core gains runtime exports, and cover it in the
+      packed-consumer check (S020).
 - [ ] Add Playwright with Chromium and a mobile profile, and a browser smoke
       test of the demo page (S014).
 - [ ] Core: slide declarations and state: validate `slides`, derive the

@@ -1,78 +1,165 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 
+/**
+ * Packs both Slides packages and installs them into a clean consumer, offline.
+ * The core is imported first with Vue absent, proving it needs nothing; then
+ * the Vue package and Vue are added, imported and type-checked.
+ */
 const root = resolve(".");
 const temp = await mkdtemp(join(tmpdir(), "slides-package-"));
-try {
-  /** @type {{ name: string, devDependencies: Record<string, string> }} */
-  const manifest = JSON.parse(await readFile("package.json", "utf8"));
-  /** @type {{ filename: string, files: { path: string }[] }[]} */
-  const packages = JSON.parse(
-    execFileSync("npm", ["pack", "--json", "--pack-destination", temp], {
-      encoding: "utf8",
-    }),
-  );
-  const packed = packages[0];
-  if (!packed) throw new Error("npm pack returned no artifact.");
-  const paths = packed.files.map((file) => file.path);
-  if (
-    !paths.includes("dist/index.js") ||
-    !paths.includes("dist/index.d.ts") ||
-    paths.some((path) => !/^(dist\/|README\.md$|package\.json$)/.test(path))
-  ) {
-    throw new Error("Unexpected package contents.");
-  }
-  await writeFile(
-    join(temp, "package.json"),
-    JSON.stringify({ private: true, type: "module" }),
-  );
-  execFileSync(
-    "npm",
-    [
-      "install",
-      "--offline",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      join(temp, packed.filename),
-      ...Object.entries(manifest.devDependencies)
-        .filter(
-          ([name]) => name === "@types/react" || name === "@types/react-dom",
-        )
-        .map(([name, version]) => `${name}@${version}`),
-    ],
-    { cwd: temp, stdio: "pipe" },
-  );
-  await writeFile(
-    join(temp, "consumer.mjs"),
-    `import * as deck from ${JSON.stringify(manifest.name)}; if (typeof deck !== "object") throw Error("Packed import failed");`,
-  );
-  execFileSync(process.execPath, [join(temp, "consumer.mjs")], {
+
+/** @param {string[]} args */
+function npm(args) {
+  return execFileSync("npm", args, { cwd: temp, encoding: "utf8" });
+}
+
+/** @param {string} file */
+function node(file) {
+  execFileSync(process.execPath, [join(temp, file)], {
     cwd: temp,
     stdio: "pipe",
   });
-  await writeFile(
-    join(temp, "consumer.ts"),
-    `import * as deck from ${JSON.stringify(manifest.name)}; void deck;`,
-  );
+}
+
+/**
+ * @param {string} file
+ * @param {string} lib Type libraries the consumer compiles with.
+ */
+function typecheck(file, lib) {
   execFileSync(
     process.execPath,
     [
       join(root, "node_modules/typescript/bin/tsc"),
       "--noEmit",
       "--strict",
+      "--lib",
+      lib,
       "--module",
       "NodeNext",
       "--moduleResolution",
       "NodeNext",
-      join(temp, "consumer.ts"),
+      join(temp, file),
     ],
     { cwd: temp, stdio: "pipe" },
   );
+}
+
+try {
+  /** @type {{ filename: string, name: string, files: { path: string }[] }[]} */
+  const packed = JSON.parse(
+    execFileSync(
+      "npm",
+      [
+        "pack",
+        "--workspace",
+        "packages/slides",
+        "--workspace",
+        "packages/slides-vue",
+        "--json",
+        "--pack-destination",
+        temp,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  /** @param {string} directory */
+  async function manifest(directory) {
+    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} */
+    const parsed = JSON.parse(
+      await readFile(join(directory, "package.json"), "utf8"),
+    );
+    return parsed;
+  }
+  const core = await manifest("packages/slides");
+  const adapter = await manifest("packages/slides-vue");
+  /** @param {string} name */
+  function tarball(name) {
+    const found = packed.find((entry) => entry.name === name);
+    if (!found) throw new Error(`npm pack produced no ${name} artifact.`);
+    const paths = found.files.map((file) => file.path);
+    for (const required of ["dist/index.js", "dist/index.d.ts", "README.md"])
+      if (!paths.includes(required))
+        throw new Error(`${name} is missing ${required}.`);
+    if (
+      paths.some((path) => !/^(dist\/|README\.md$|package\.json$)/.test(path))
+    )
+      throw new Error(`${name} has unexpected contents.`);
+    return join(temp, found.filename);
+  }
+  if (adapter.dependencies?.[core.name] !== core.version)
+    throw new Error(
+      `${adapter.name} must depend on exactly ${core.name}@${core.version}.`,
+    );
+
+  await writeFile(
+    join(temp, "package.json"),
+    JSON.stringify({ private: true, type: "module" }),
+  );
+  npm([
+    "install",
+    "--offline",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    tarball(core.name),
+  ]);
+
+  // Stage 1: the core works with Vue absent.
+  const vueInstalled = await access(join(temp, "node_modules/vue")).then(
+    () => true,
+    () => false,
+  );
+  if (vueInstalled)
+    throw new Error(
+      "Vue was installed although the core does not depend on it.",
+    );
+  const name = JSON.stringify(core.name);
+  await writeFile(
+    join(temp, "core.mjs"),
+    `import * as core from ${name};
+if (typeof core !== "object") throw new Error("Packed core import failed.");`,
+  );
+  node("core.mjs");
+  await writeFile(
+    join(temp, "core.ts"),
+    `import * as core from ${name};
+void core;`,
+  );
+  typecheck("core.ts", "ES2023,DOM");
+
+  // Stage 2: with the Vue package and Vue installed, it imports and
+  // type-checks.
+  const vue = adapter.devDependencies?.["vue"];
+  if (!vue)
+    throw new Error("vue is missing from the Vue package's devDependencies.");
+  npm([
+    "install",
+    "--offline",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    tarball(adapter.name),
+    `vue@${vue}`,
+  ]);
+  const entry = JSON.stringify(adapter.name);
+  await writeFile(
+    join(temp, "vue.mjs"),
+    `import * as components from ${entry};
+if (typeof components !== "object") throw new Error("Packed Vue import failed.");`,
+  );
+  node("vue.mjs");
+  await writeFile(
+    join(temp, "vue.ts"),
+    `import * as components from ${entry};
+void components;`,
+  );
+  typecheck("vue.ts", "ES2023,DOM");
+
   console.log(
-    "Packed contents, isolated Node import and TypeScript consumer passed.",
+    "Packed contents, the core without Vue, and the Vue package (runtime and types) passed.",
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

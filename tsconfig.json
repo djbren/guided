@@ -1,28 +1,24 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "types": ["vite/client", "node"]
+    // Type checks, tests and the demos read the packages' source, so they need
+    // no build.
+    "paths": {
+      "@brendenchu/slides": ["./packages/slides/src/index.ts"],
+      "@brendenchu/slides-vue": ["./packages/slides-vue/src/index.ts"]
+    }
   },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.vue",
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.vue",
+    "packages/*/tests/**/*.ts",
     "tests/**/*.ts",
-    "examples/**/*.ts",
-    "*.config.ts"
+    "examples/src/**/*.ts",
+    "examples/src/**/*.vue",
+    "*.config.ts",
+    "examples/*.config.ts",
+    "packages/*/*.config.ts"
   ],
-  "exclude": ["profiles"],
   "vueCompilerOptions": {
     "strictTemplates": true
   }

@@ -13,9 +13,18 @@ slot can render.
 
 ## What works today
 
-Nothing yet. The package builds, exports nothing and passes its checks. The
+Nothing yet. The two packages build, export nothing and pass their checks. The
 first version's work is listed in [docs/tasks.md](docs/tasks.md), and the
 decisions behind it are in [docs/decisions.md](docs/decisions.md).
+
+## Packages
+
+- `@brendenchu/slides` (`packages/slides`): the framework-neutral core and its
+  stylesheet. It imports no framework.
+- `@brendenchu/slides-vue` (`packages/slides-vue`): the Vue components. It includes
+  the core and re-exports its types; Vue 3.5 is a peer dependency.
+
+React and Svelte packages are planned, not built.
 
 ## Requirements
 

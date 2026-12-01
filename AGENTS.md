@@ -2,8 +2,11 @@
 
 Slides is a Vue component library that shows slides in sequence, with
 transitions. It is an independent repository; keep it self-contained.
-Its behaviour belongs in a framework-neutral core, with a thin package per
-framework (S019, S020); the split into npm workspaces is the first task.
+It holds npm workspaces: the framework-neutral core in `packages/slides`, the
+Vue components in `packages/slides-vue` and the demos in `examples` (S019, S020). Run
+scripts from the root. The core imports nothing outside itself, and the Vue
+package reaches it only as `@brendenchu/slides`; `tests/boundary.test.ts`
+enforces both.
 
 - Read the README, [docs/design.md](docs/design.md),
   [docs/decisions.md](docs/decisions.md) and [docs/tasks.md](docs/tasks.md)
