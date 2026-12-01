@@ -2,8 +2,9 @@
 
 Flow is a framework-neutral engine for conditional, step-by-step journeys,
 with a Vue adapter. It is an independent repository; keep it self-contained.
-It holds npm workspaces: the engine in `packages/flow` and the Vue adapter in
-`packages/flow-vue`. Run scripts from the root.
+It holds npm workspaces: the engine in `packages/flow`, the Vue adapter in
+`packages/flow-vue` and the private demos in `examples`, with their browser tests
+in `e2e`. Run scripts from the root.
 
 - Read [docs/design.md](docs/design.md), [docs/decisions.md](docs/decisions.md)
   and [docs/tasks.md](docs/tasks.md) before changing behaviour. The design is

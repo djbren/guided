@@ -3,7 +3,15 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "types": ["node"]
+    "types": ["node"],
+    // The ESLint Vue plugins ship declarations that do not type-check on their
+    // own; this project's own config files are still checked in full.
+    "skipLibCheck": true
   },
-  "include": ["*.mjs", "scripts/**/*.mjs", "vitest.config.ts"]
+  "include": [
+    "*.mjs",
+    "scripts/**/*.mjs",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ]
 }

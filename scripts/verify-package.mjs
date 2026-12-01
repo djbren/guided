@@ -52,7 +52,16 @@ try {
   const packed = JSON.parse(
     execFileSync(
       "npm",
-      ["pack", "--workspaces", "--json", "--pack-destination", temp],
+      [
+        "pack",
+        "--workspace",
+        "packages/flow",
+        "--workspace",
+        "packages/flow-vue",
+        "--json",
+        "--pack-destination",
+        temp,
+      ],
       { encoding: "utf8" },
     ),
   );

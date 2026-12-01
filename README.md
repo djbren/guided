@@ -14,8 +14,9 @@ nothing.
 
 ## What works today
 
-The engine and the Vue adapter are implemented and tested; the demos and usage
-guide are still to come. The
+The engine and the Vue adapter are implemented and tested, and two fictional
+demos use them: a project brief builder and an equipment setup guide. The
+usage guide is still to come. The
 behaviour is specified in [docs/design.md](docs/design.md), the decisions
 behind it are in [docs/decisions.md](docs/decisions.md), and the remaining work
 is in [docs/tasks.md](docs/tasks.md).
@@ -29,6 +30,12 @@ is in [docs/tasks.md](docs/tasks.md).
 
 React and Svelte adapters are planned, not built.
 
+## Demos
+
+`npm run dev` serves both demos: the brief builder at `/` and the equipment
+guide at `/equipment.html`. They live in the private `examples` workspace and
+save drafts only in the browser.
+
 ## Run the checks
 
 ```sh
@@ -38,7 +45,8 @@ npm run check
 ```
 
 `check` runs formatting, lint, type checks, unit tests, the build of both
-packages and a packed consumer check. It may create build output but never fixes source or updates
+packages and the demos, a packed consumer check and the browser tests in
+Chromium and a mobile profile. It may create build output but never fixes source or updates
 the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.
 

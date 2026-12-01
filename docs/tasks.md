@@ -32,9 +32,9 @@ pass.
 - [x] Split into npm workspaces: the engine and the Vue adapter as separate
       packages, with the boundary and packed-consumer checks covering both
       (F017).
-- [ ] Move the project brief builder and equipment setup guide from the frozen
-      Flow reference, rewritten against the new API with new storage keys
-      (F006, F007).
+- [x] Move the project brief builder and equipment setup guide from the frozen
+      reference, rewritten against the new API with new storage keys, and
+      cover them with browser tests (F006, F007, F019–F022).
 - [ ] README usage, including how Flow drives Slides through props and events.
 
 ## Later

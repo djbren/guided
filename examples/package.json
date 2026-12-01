@@ -1,0 +1,19 @@
+{
+  "name": "flow-examples",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fictional demos of Flow's Vue adapter: a project brief builder and an equipment setup guide.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@brendenchu/flow-vue": "0.0.0",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.11",
+    "vite": "8.4.0"
+  }
+}

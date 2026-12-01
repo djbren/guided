@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    // The demos read both packages' source, as the Vite config does.
+    "paths": {
+      "@brendenchu/flow": ["../packages/flow/src/index.ts"],
+      "@brendenchu/flow-vue": ["../packages/flow-vue/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"],
+  "vueCompilerOptions": { "strictTemplates": true }
+}
