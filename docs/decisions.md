@@ -4,7 +4,8 @@ Numbered decisions for Flow. Entries are not renumbered; a later entry that
 changes an earlier one says so, and the earlier entry is marked superseded.
 
 F001–F014 were settled with the owner on 30 November 2026, when the combined
-project was split into Slides and this engine. The full
+prototype was split into
+Slides and this engine. The full
 specification is in [design.md](design.md).
 
 | ID | Decision |
