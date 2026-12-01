@@ -15,9 +15,9 @@ export const typedRules = {
 export default [
   {
     ignores: [
-      "dist/**",
-      "coverage/**",
-      "node_modules/**",
+      "**/dist/**",
+      "**/coverage/**",
+      "**/node_modules/**",
       "playwright-report/**",
       "test-results/**",
       "profiles/**",
