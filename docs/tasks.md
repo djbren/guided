@@ -12,7 +12,7 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
       which would advertise core runtime exports the package does not have.
       Fix before the core gains runtime exports, and cover it in the
       packed-consumer check (S020).
-- [ ] Add Playwright with Chromium and a mobile profile, and a browser smoke
+- [x] Add Playwright with Chromium and a mobile profile, and a browser smoke
       test of the demo page (S014).
 - [ ] Core: slide declarations and state: validate `slides`, derive the
       current slide, position, count and validity. The frozen reference's

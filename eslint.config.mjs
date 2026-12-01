@@ -15,6 +15,7 @@ export default withVueTs(
     files: ["**/*.vue", "examples/**/*.ts", "tests/**/*.ts"],
     languageOptions: { globals: globals.browser },
   },
+  { files: ["e2e/**/*.ts"], languageOptions: { globals: globals.node } },
   // Core assignment analysis cannot see Vue template reads; unused-variable checks remain enabled.
   { files: ["**/*.vue"], rules: { "no-useless-assignment": "off" } },
   {

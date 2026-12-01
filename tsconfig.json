@@ -13,6 +13,7 @@
     "packages/*/src/**/*.vue",
     "packages/*/tests/**/*.ts",
     "tests/**/*.ts",
+    "e2e/**/*.ts",
     "examples/src/**/*.ts",
     "examples/src/**/*.vue",
     "*.config.ts",

@@ -24,12 +24,14 @@
     "test:watch": "vitest",
     "build": "npm run build --workspaces",
     "test:package": "node scripts/verify-package.mjs",
+    "test:browser": "playwright test",
     "dev": "npm run dev --workspace examples",
-    "check": "npm run format:check && npm run lint && npm run types && npm test && npm run build && npm run test:package",
+    "check": "npm run format:check && npm run lint && npm run types && npm test && npm run build && npm run test:package && npm run test:browser",
     "audit": "npm audit --audit-level=low"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "@types/aria-query": "5.0.4",
     "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.0.11",
