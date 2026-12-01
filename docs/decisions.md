@@ -6,7 +6,8 @@ changes an earlier one says so, and the earlier entry is marked superseded.
 S001–S018 were settled with the owner on 30 November 2026, when the combined
 project (now the flow and deck archive) was split into Slides and a separate
 step engine. S019–S023 followed the same day, when the owner
-chose a framework-neutral core with one package per framework.
+chose a framework-neutral core with one package per framework. S024–S032
+settled the open points of [design.md](design.md) when it was locked.
 
 | ID | Decision |
 | --- | --- |
@@ -33,3 +34,12 @@ chose a framework-neutral core with one package per framework.
 | S021 | **Transitions.** The core runs each transition's phases and exposes them as `data-slides-phase` (`entering`, `leaving`) and `data-direction`, ending a phase on `transitionend` with a timeout fallback. One `style.css` animates `none`, `fade` and `slide` for every framework; any other name works with the consumer's own CSS; reduced-motion preferences fall back to `fade` or `none`. Framework transition systems such as Vue's `<Transition>` are not used. No JavaScript animation hooks in the first version. Supersedes S008. |
 | S022 | **Slide content per framework.** Each package supplies slide content in its framework's own idiom: a scoped `#slide` slot in Vue (S005), and later a render prop in React and a snippet in Svelte. Declarations (`{ id, label }`) and behaviour are shared through the core. |
 | S023 | **Frameworks.** Vue is the first and, for the first version, only framework. React and Svelte packages are planned, built when the owner decides a real project needs them. Browser tests are written once and run against each framework's harness as packages are added. |
+| S024 | **`v-model:current`.** A bound `<SlideDeck>` never moves itself: it emits the request (`next`, `previous` or `go`) and `update:current` with the target slide. With `v-model:current` the parent's value updates and Slides follows it; with one-way binding the parent decides. Refines S006. |
+| S025 | **Overlapping transitions.** The leaving and entering slides animate at the same time in one shared grid cell, not one after the other. |
+| S026 | **Moves during a transition.** A new request settles the running transition at once and starts the next; requests are never queued or ignored. |
+| S027 | **Reserved IDs.** `slide`, `empty` and `default` cannot be slide IDs, because they are slot names in the Vue package; using one makes the declarations invalid. |
+| S028 | **Keys in form fields.** Left, Right, Home and End are ignored while focus is in a text field, select, slider or editable content. Refines S009. |
+| S029 | **Swipe threshold.** A swipe needs at least 48 px of horizontal movement, more horizontal than vertical, and is ignored when it starts on a form control. Refines S009. |
+| S030 | **Slide labels.** Each slide group is labelled "n of m"; the slide's `label` is used in the live announcement, "Slide n of m: label". Refines S011. |
+| S031 | **Announcements.** The live region announces only moves the user made with the controls, keys or a swipe, including requests a bound parent applies; never the first render or changes the host makes. Refines S011. |
+| S032 | **Default transition.** Without a `transition` prop, Slides uses `fade`. |

@@ -1,0 +1,208 @@
+# Design
+
+Slides' canonical product and behaviour specification, locked with the owner
+on 30 November 2026 from decisions S001–S032. Changes need an owner decision
+recorded in [decisions.md](decisions.md).
+
+## Boundary
+
+- Slides shows **slides** one at a time, in order, with transitions (S001). A
+  slide can be an image, a block of content or anything else the host renders.
+- The host owns slide content and any progression rules. Slides has no
+  validation, eligibility or saving; a flow engine such as Flow drives it
+  through props and events.
+- Vocabulary: **slide** (Slides), **step** (Flow), **page** (a host screen).
+- Slides renders no branding, logo or attribution.
+
+## Packages
+
+- `@brendenchu/slides` (`packages/slides`): the framework-neutral core and
+  `style.css`. It imports nothing outside itself (S019, S020).
+- `@brendenchu/slides-vue` (`packages/slides-vue`): the `<SlideDeck>` and
+  `<SlideControls>` components. It depends on exactly the same core version,
+  re-exports the core's types and `style.css`, and has Vue 3.5 as a peer.
+- JavaScript never imports or injects CSS (S020). Vue is the only framework
+  in the first version (S023).
+
+## Slides
+
+- A slide is declared as `{ id, label }` (`Slide`). IDs are exact,
+  non-empty and unique; labels are non-blank accessible names (S005).
+- `slide`, `empty` and `default` are reserved IDs, because they are slot names
+  in the Vue package.
+- Declarations are copied and frozen on every change. Invalid declarations
+  never produce a partial list.
+
+## Core
+
+`createSlideDeck(options)` returns a store with the same contract as Flow's
+engine: immutable state, synchronous `subscribe`, and methods that are safe to
+destructure.
+
+```ts
+createSlideDeck({ slides, current?, loop?, canNext?, canPrevious? }): SlideDeck
+```
+
+| Member | Behaviour |
+| --- | --- |
+| `getState()` | The current `SlideDeckState`. |
+| `subscribe(listener)` | Notifies synchronously after each visible change; returns an unsubscribe function. |
+| `configure(options)` | Applies new `slides`, `loop`, `canNext` or `canPrevious`, as reactive props change. |
+| `request(kind)` | Returns the slide a `SlideDeckRequest` would show, or `null` when it is unavailable. It never moves. |
+| `show(id)` | Moves to `id`, works out the direction and starts a transition. |
+| `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`. |
+| `settle()` | Ends the running transition. |
+| `dispose()` | Idempotent. Stops notifications; reads stay safe. |
+
+A `SlideDeckRequest` is `{ type: "next" }`, `{ type: "previous" }` or
+`{ type: "go", id }`. Separating `request` from `show` is what lets a component
+hand a request to its parent instead of applying it (S006).
+
+### State
+
+`SlideDeckState` is immutable and replaced only when something visible changes:
+
+- `slides`: the frozen declarations
+- `current` and `currentSlide`: the shown slide, or `null`
+- `position` (one-based, or `0`) and `count`
+- `validity`: `valid`, `empty` (no slides), `invalid-current` (an unknown
+  `current`, which Slides never replaces) or `invalid-slides` (bad
+  declarations)
+- `diagnostics`: messages explaining an invalid state
+- `canNext` and `canPrevious`: available moves, combining the ends of the
+  list, `loop` and the `canNext`/`canPrevious` options
+- `phase`: `idle` or `moving`
+- `leaving`: the outgoing slide while `moving`, otherwise `null`
+- `direction`: `next` or `previous` while `moving`, otherwise `null`
+
+Without a `current` option, the first slide is shown.
+
+### Moving
+
+- `next` and `previous` move by one. With `loop`, they wrap from the last
+  slide to the first and back (S010), keeping the direction of travel.
+- `go(id)` moves to any declared slide. Its direction is `next` when the
+  target comes later and `previous` when it comes earlier.
+- A move to the current slide, or one that is unavailable, does nothing.
+- A move made while a transition runs settles that transition at once, then
+  starts the new one. Requests are never queued or dropped.
+
+## Transitions
+
+- Built-in transitions are `none`, `fade` and `slide`. Any other name works
+  with the host's own CSS (S021).
+- During a move, both slides are mounted (S007). The outgoing slide has
+  `data-slides-phase="leaving"`, the incoming one has
+  `data-slides-phase="entering"`, and the root has `data-direction`. The slides
+  overlap; they are not shown one after the other.
+- The core's browser helper reads each slide's computed transition and
+  animation durations and settles on `transitionend` or `animationend`, with a
+  timeout of the longest duration plus 50 ms. A zero duration settles on the
+  next frame.
+- Reduced-motion preferences are handled in `style.css`: `slide` falls back to
+  `fade`, and `fade` to `none`.
+- No JavaScript animation hooks in the first version.
+
+## Input
+
+- Left, Right, Home and End move while focus is inside the root (S009). Keys
+  are ignored while focus is in a text field, select, slider or editable
+  content, so typing never changes the slide.
+- A horizontal pointer swipe of at least 48 px, when it is more horizontal
+  than vertical, requests `next` or `previous`. Swipes that start on a form
+  control are ignored. Swiping is on by default and is turned off with
+  `:swipe="false"`.
+- No scroll-wheel navigation and no autoplay (S010).
+- Input produces requests, so it follows the same controlled and uncontrolled
+  rules as the controls.
+
+## Accessibility
+
+Slides follows the WAI-ARIA carousel pattern (S011):
+
+- The root is a `region` with `aria-roledescription="carousel"` and the
+  host's `label`.
+- Each mounted slide is a `group` with `aria-roledescription="slide"` and an
+  `aria-label` of "n of m". The slide's own `label` is used for
+  announcements.
+- The controls are real buttons with `aria-controls` pointing at the
+  viewport. They are disabled when a move is unavailable.
+- A visually hidden polite live region announces "Slide n of m: label" after a
+  move the user made with the controls, keys or a swipe. Initial rendering and
+  changes the host makes are not announced.
+- Focus stays on the control used. If focus was inside the outgoing slide when
+  it unmounts, it moves to the viewport without scrolling.
+- The core provides attribute builders for the root, viewport and slides, so
+  every framework package renders the same markup.
+
+## Vue package
+
+### `<SlideDeck>`
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `slides` | `Slide[]` | Required. |
+| `label` | `string` | Required, non-blank. Names the region. |
+| `current` | `string \| null` | Optional; supports `v-model:current`. |
+| `transition` | `string` | `none`, `fade` (default) or `slide`, or a custom name. |
+| `loop` | `boolean` | Default `false`. |
+| `can-next`, `can-previous` | `boolean` | Default `true`. Further limit movement. |
+| `swipe` | `boolean` | Default `true`. |
+
+**Events:** `next`, `previous` and `go` (with the slide ID), emitted for every
+request, plus `update:current` with the requested slide's ID.
+
+**Control (S006):**
+
+- _Unbound_ (no `current` prop): Slides applies every request itself.
+- _Bound_: Slides applies nothing. It emits the request and `update:current`;
+  with `v-model:current` the parent's value updates and Slides follows it. A
+  host that drives Slides one way, as Flow does, listens to `next`,
+  `previous` and `go`, and passes the new `current` back.
+
+**Slots:**
+
+- `#slide="{ slide, position, count, phase }"` renders every slide.
+- A named slot whose name is a slide's ID replaces `#slide` for that slide
+  (S005).
+- `#empty="{ validity, diagnostics }"` renders when there is nothing valid to
+  show.
+- The default slot renders after the viewport, inside the root, which is
+  where `<SlideControls>` goes.
+
+### `<SlideControls>`
+
+Placed inside `<SlideDeck>`. It renders the previous and next buttons and an
+"n of m" status, using `previous-label` and `next-label` props that default to
+"Previous slide" and "Next slide". It sends requests through the surrounding
+`<SlideDeck>`, so it follows the same control rules.
+
+## Server rendering
+
+The current slide renders on the server, with stable IDs from Vue's `useId`,
+and hydrates without mismatches. Input, transition handling and focus rescue
+attach only after mounting (S012).
+
+## Styling
+
+Slides is unstyled by default. `style.css` provides (S013):
+
+- layout: slides share one grid cell, so a leaving and an entering slide
+  overlap without absolute positioning
+- the `fade` and `slide` transitions, with reduced-motion fallbacks
+- default controls and the visually hidden live region
+
+It is themed with `--slides-*` custom properties, such as `--slides-duration`
+and `--slides-easing`. The hooks are the `slides`, `slides-viewport`,
+`slides-slide`, `slides-controls` and `slides-status` classes, and the
+`data-slides-*` attributes.
+
+## Checks
+
+The foundation's checks, a boundary test for the core, a packed-consumer check
+covering both packages and `style.css`, a Node server-rendering and hydration
+test, and Playwright in Chromium and a mobile profile (S014).
+
+## Status
+
+Early development. No public release. Licence: not yet decided.

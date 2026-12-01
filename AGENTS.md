@@ -5,9 +5,10 @@ transitions. It is an independent repository; keep it self-contained.
 Its behaviour belongs in a framework-neutral core, with a thin package per
 framework (S019, S020); the split into npm workspaces is the first task.
 
-- Read the README, [docs/decisions.md](docs/decisions.md) and
-  [docs/tasks.md](docs/tasks.md) before changing behaviour. Decisions are
-  binding: a change that contradicts one updates or supersedes it in the same
+- Read the README, [docs/design.md](docs/design.md),
+  [docs/decisions.md](docs/decisions.md) and [docs/tasks.md](docs/tasks.md)
+  before changing behaviour. The design and decisions are binding: a change
+  that contradicts them records an owner decision and updates both in the same
   commit.
 - Slides has no flow logic: no validation, eligibility rules or saving. Those
   belong to its companion product; connect through props and events only.
