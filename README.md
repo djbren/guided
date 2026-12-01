@@ -99,8 +99,6 @@ A step engine such as Flow can own the position. Pass its current step as
 - `@brendenchu/slides-vue` (`packages/slides-vue`): the Vue components. It includes
   the core and re-exports its types; Vue 3.5 is a peer dependency.
 
-React and Svelte packages are planned, not built.
-
 ## Requirements
 
 Node.js 26.13.1 and npm 11.20.0, pinned in `mise.toml`. Vue 3.5 is a peer
