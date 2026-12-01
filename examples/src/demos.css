@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1d2733;
+  background: #f5f7fa;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.demo {
+  margin-top: 2.5rem;
+}
+.scene {
+  margin: 0;
+}
+.scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+.scene figcaption {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+.card {
+  min-height: 11rem;
+  margin: 0;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.jump [aria-current] {
+  font-weight: 700;
+}
+button {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+}

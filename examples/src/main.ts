@@ -1,5 +1,6 @@
-import { createApp, h } from "vue";
+import { createApp } from "vue";
+import App from "./App.vue";
+import "@brendenchu/slides-vue/style.css";
+import "./demos.css";
 
-createApp({
-  render: () => h("p", "SlideDeck demos arrive with the first version."),
-}).mount("#app");
+createApp(App).mount("#app");

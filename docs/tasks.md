@@ -31,7 +31,7 @@ its checks pass. Decisions are in [decisions.md](decisions.md).
 - [x] `style.css` in the core package, re-exported by `slides-vue`, with the
       packed-consumer check covering both (S013, S020).
 - [x] Server rendering and hydration test (S012).
-- [ ] Demos: an image gallery and a deck of content blocks (S015).
+- [x] Demos: an image gallery and a deck of content blocks (S015).
 - [ ] README usage, including how a flow controller drives Slides through props
       and events (S006).
 
