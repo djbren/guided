@@ -1,7 +1,15 @@
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 
 /**
  * Packs both Slides packages and installs them into a clean consumer, offline.
@@ -202,13 +210,16 @@ void createSlideDeck;`,
     );
 
   // Both packages export the same stylesheet, and no JavaScript loads CSS.
+  // Resolve from the consumer, never from this repository's own packages.
+  const consumer = createRequire(join(temp, "package.json"));
+  const installed = join(await realpath(temp), "node_modules");
   const styles = await Promise.all(
-    [core.name, adapter.name].map((pkg) =>
-      readFile(
-        new URL(import.meta.resolve(`${pkg}/style.css`, `file://${temp}/`)),
-        "utf8",
-      ),
-    ),
+    [core.name, adapter.name].map((pkg) => {
+      const file = consumer.resolve(`${pkg}/style.css`);
+      if (!file.startsWith(installed))
+        throw new Error(`${pkg}/style.css resolved outside the consumer.`);
+      return readFile(file, "utf8");
+    }),
   );
   if (!styles[0] || styles[0] !== styles[1])
     throw new Error("The two packages' style.css differ.");
