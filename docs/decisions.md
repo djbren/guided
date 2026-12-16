@@ -5,7 +5,8 @@ decisions are in [slides/decisions.md](slides/decisions.md) (S) and
 [flow/decisions.md](flow/decisions.md) (F). Entries are not renumbered; a later
 entry that changes an earlier one says so.
 
-G001–G008 were settled with the owner on 15 December 2026.
+G001–G008 were settled with the owner on 15 December 2026, and G009 on 16
+December 2026.
 
 | ID   | Decision                                                                                                                                                                                                                                                                                                                                             |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,3 +18,4 @@ G001–G008 were settled with the owner on 15 December 2026.
 | G006 | **Further packages.** New packages join only when an application needs them. Candidates: saving and restoring progress, a step frame that manages focus when the step changes, and a progress indicator built on Flow's step list.                                                                                                                   |
 | G007 | **Package manager.** pnpm replaces npm (amends G001), pinned in `packageManager` and `mise.toml`. Packages depend on each other with `workspace:*`, which pnpm replaces with the exact version when it packs. Each package sees only the dependencies it declares. The packed-consumer checks install into a plain npm project, as most users do.    |
 | G008 | **Vue package build.** `@brendenchu/slides-vue` builds with tsdown: one ESM bundle and one declaration file, with Vue and the core left external. Consumers on any module resolution get the components' types without resolving `.vue` files.                                                                                                       |
+| G009 | **Licence.** Guided is licensed under MIT (amends S018). One `LICENSE` sits at the root; pnpm copies it into each package when it packs, and the packed-consumer checks require it in every tarball.                                                                                                                                                 |

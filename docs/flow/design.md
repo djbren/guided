@@ -115,4 +115,4 @@ It is disposed with its Vue effect scope.
 - Vue is the only framework in the first version. React and Svelte adapters
   are planned as further packages, built when needed (F018).
 - Both packages are private until a release is chosen.
-- Early development. No public release. Licence: not yet decided.
+- Early development. No public release. Licence: MIT.
