@@ -24,12 +24,13 @@ Early development. No public release. Licence: not yet decided.
 
 ## Develop
 
-Requires the Node and npm versions in `package.json` (`mise.toml` pins them).
+Requires the Node and pnpm versions in `package.json`; `mise install` provides
+both.
 
 ```sh
-npm install
-npm run dev:slides   # Slides demos
-npm run dev:flow     # Flow demos
-npm run dev:intake   # Flow driving Slides
-npm run check        # format, lint, types, tests, build, packed packages, browser tests
+pnpm install
+pnpm dev:slides   # Slides demos
+pnpm dev:flow     # Flow demos
+pnpm dev:intake   # Flow driving Slides
+pnpm check        # format, lint, types, tests, build, packed packages, browser tests
 ```

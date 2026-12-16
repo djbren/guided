@@ -5,8 +5,7 @@
   "type": "module",
   "description": "Flow's Vue adapter: conditional, step-by-step journeys in Vue. Early development. No public release.",
   "engines": {
-    "node": ">=26.13.1 <27",
-    "npm": ">=11.20.0 <12"
+    "node": ">=26.13.1 <27"
   },
   "files": [
     "dist/**/*.js",
@@ -24,7 +23,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@brendenchu/flow": "0.0.0"
+    "@brendenchu/flow": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.46"

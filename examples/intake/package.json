@@ -9,8 +9,8 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@brendenchu/flow-vue": "0.0.0",
-    "@brendenchu/slides-vue": "0.0.0",
+    "@brendenchu/flow-vue": "workspace:*",
+    "@brendenchu/slides-vue": "workspace:*",
     "vue": "3.5.46"
   }
 }

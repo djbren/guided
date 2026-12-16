@@ -6,4 +6,4 @@ products' usage docs describe, and its browser tests in `e2e/intake` prove that
 binding.
 
 Like the other examples, it reads the packages' source, so it needs no build.
-Run it from the repository root with `npm run dev:intake`.
+Run it from the repository root with `pnpm dev:intake`.

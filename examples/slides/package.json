@@ -9,7 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@brendenchu/slides-vue": "0.0.0",
+    "@brendenchu/slides-vue": "workspace:*",
     "vue": "3.5.46"
   }
 }

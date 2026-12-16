@@ -7,12 +7,12 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 /**
- * Packs both Slides packages and installs them into a clean consumer, offline.
+ * Packs both Slides packages and installs them into a clean npm consumer.
  * The core is imported first with Vue absent, proving it needs nothing; then
  * the Vue package and Vue are added, imported and type-checked.
  */
@@ -56,23 +56,17 @@ function typecheck(file, lib) {
 }
 
 try {
-  /** @type {{ filename: string, name: string, files: { path: string }[] }[]} */
-  const packed = JSON.parse(
-    execFileSync(
-      "npm",
-      [
-        "pack",
-        "--workspace",
-        "packages/slides",
-        "--workspace",
-        "packages/slides-vue",
-        "--json",
-        "--pack-destination",
-        temp,
-      ],
-      { encoding: "utf8" },
-    ),
-  );
+  const packed = ["packages/slides", "packages/slides-vue"].map((directory) => {
+    /** @type {{ filename: string, name: string, files: { path: string }[] }} */
+    const result = JSON.parse(
+      execFileSync(
+        "pnpm",
+        ["--dir", directory, "pack", "--json", "--pack-destination", temp],
+        { encoding: "utf8" },
+      ),
+    );
+    return { ...result, filename: basename(result.filename) };
+  });
   /** @param {string} directory */
   async function manifest(directory) {
     /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} */
@@ -86,7 +80,7 @@ try {
   /** @param {string} name */
   function tarball(name) {
     const found = packed.find((entry) => entry.name === name);
-    if (!found) throw new Error(`npm pack produced no ${name} artifact.`);
+    if (!found) throw new Error(`pnpm pack produced no ${name} artifact.`);
     const paths = found.files.map((file) => file.path);
     for (const required of [
       "dist/index.js",
@@ -105,7 +99,16 @@ try {
       throw new Error(`${name} has unexpected contents.`);
     return join(temp, found.filename);
   }
-  if (adapter.dependencies?.[core.name] !== core.version)
+  // pnpm replaces workspace:* with the exact version when it packs.
+  /** @type {{ dependencies?: Record<string, string> }} */
+  const packedAdapter = JSON.parse(
+    execFileSync(
+      "tar",
+      ["-xOzf", tarball(adapter.name), "package/package.json"],
+      { encoding: "utf8" },
+    ),
+  );
+  if (packedAdapter.dependencies?.[core.name] !== core.version)
     throw new Error(
       `${adapter.name} must depend on exactly ${core.name}@${core.version}.`,
     );
@@ -116,7 +119,7 @@ try {
   );
   npm([
     "install",
-    "--offline",
+    "--prefer-offline",
     "--ignore-scripts",
     "--no-audit",
     "--no-fund",
@@ -163,7 +166,7 @@ void state;`,
     throw new Error("vue is missing from the Vue package's devDependencies.");
   npm([
     "install",
-    "--offline",
+    "--prefer-offline",
     "--ignore-scripts",
     "--no-audit",
     "--no-fund",

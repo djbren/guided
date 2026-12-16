@@ -22,7 +22,7 @@ export default defineConfig({
     })),
   ),
   webServer: apps.map((app) => ({
-    command: `npm run dev --workspace examples/${app.name} -- --port ${String(app.port)} --strictPort`,
+    command: `pnpm --dir examples/${app.name} run dev --port ${String(app.port)} --strictPort`,
     url: `http://127.0.0.1:${String(app.port)}`,
     reuseExistingServer: false,
   })),

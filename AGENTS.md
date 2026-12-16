@@ -1,6 +1,6 @@
 # Guided
 
-Guided holds two independent products as npm workspaces:
+Guided holds two independent products as pnpm workspaces:
 
 - **Slides** shows slides in sequence, with transitions: the framework-neutral
   core in `packages/slides` and the Vue components in `packages/slides-vue`.
@@ -29,7 +29,7 @@ Slides), with their browser tests in `e2e/`. Run scripts from the root.
   compiler; validate compiler, lint and framework upgrades together.
 - Fix correctness findings; justify narrow suppressions rather than weakening
   checks.
-- Run `npm run check` before reporting work as done, and say which checks ran.
+- Run `pnpm check` before reporting work as done, and say which checks ran.
   Keep formatting separate from behaviour changes. Preserve unrelated work.
 - Canadian English in prose; keep code identifiers as they are.
 - Commit as the repository's configured identity. Commit, push, publish, or

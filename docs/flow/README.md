@@ -116,7 +116,7 @@ Neither package depends on the other.
 
 ## Demos
 
-`npm run dev:flow` serves both demos: the brief builder at `/` and the equipment
+`pnpm dev:flow` serves both demos: the brief builder at `/` and the equipment
 guide at `/equipment.html`. They live in the private `examples/flow` workspace and
 save drafts only in the browser.
 
@@ -124,8 +124,8 @@ save drafts only in the browser.
 
 ```sh
 mise install
-npm ci
-npm run check
+pnpm install --frozen-lockfile
+pnpm check
 ```
 
 `check` runs formatting, lint, type checks, unit tests, the build of both
