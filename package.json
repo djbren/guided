@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Guided: packages for step-by-step interfaces. Slides shows slides in sequence; Flow guides a journey of steps. Early development. No public release.",
   "engines": {
     "node": ">=26.13.1 <27",

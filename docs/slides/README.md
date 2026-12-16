@@ -3,7 +3,7 @@
 **Slides — a Vue component for showing slides in
 sequence, with transitions.**
 
-Early development. No public release. Licence: not yet decided.
+Early development. No public release. Licence: MIT, see [LICENSE](../../LICENSE).
 
 Works with Flow.
 

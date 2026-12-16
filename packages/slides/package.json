@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Slides' framework-neutral core for showing slides in sequence, with transitions. Early development. No public release.",
   "engines": {
     "node": ">=26.13.1 <27"

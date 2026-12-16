@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Flow's Vue adapter: conditional, step-by-step journeys in Vue. Early development. No public release.",
   "engines": {
     "node": ">=26.13.1 <27"

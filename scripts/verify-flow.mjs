@@ -74,11 +74,18 @@ try {
     const found = packed.find((entry) => entry.name === name);
     if (!found) throw new Error(`pnpm pack produced no ${name} artifact.`);
     const paths = found.files.map((file) => file.path);
-    for (const required of ["dist/index.js", "dist/index.d.ts", "README.md"])
+    for (const required of [
+      "dist/index.js",
+      "dist/index.d.ts",
+      "README.md",
+      "LICENSE",
+    ])
       if (!paths.includes(required))
         throw new Error(`${name} is missing ${required}.`);
     if (
-      paths.some((path) => !/^(dist\/|README\.md$|package\.json$)/.test(path))
+      paths.some(
+        (path) => !/^(dist\/|README\.md$|LICENSE$|package\.json$)/.test(path),
+      )
     )
       throw new Error(`${name} has unexpected contents.`);
     return join(temp, found.filename);

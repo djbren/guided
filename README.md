@@ -12,7 +12,7 @@ Packages for building guided, step-by-step interfaces.
 Slides and Flow do not depend on each other. Flow can drive Slides through
 its props and events, as the intake example shows.
 
-Early development. No public release. Licence: not yet decided.
+Early development. No public release. Licence: MIT, see [LICENSE](LICENSE).
 
 ## Documentation
 

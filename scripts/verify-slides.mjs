@@ -86,6 +86,7 @@ try {
       "dist/index.js",
       "dist/index.d.ts",
       "README.md",
+      "LICENSE",
       name === core.name ? "style.css" : "dist/style.css",
     ])
       if (!paths.includes(required))
@@ -93,7 +94,9 @@ try {
     if (
       paths.some(
         (path) =>
-          !/^(dist\/|style\.css$|README\.md$|package\.json$)/.test(path),
+          !/^(dist\/|style\.css$|README\.md$|LICENSE$|package\.json$)/.test(
+            path,
+          ),
       )
     )
       throw new Error(`${name} has unexpected contents.`);
