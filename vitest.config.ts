@@ -18,6 +18,14 @@ export default defineConfig({
         find: /^@brendenchu\/slides$/,
         replacement: source("slides/src/index.ts"),
       },
+      {
+        find: /^@brendenchu\/flow-vue$/,
+        replacement: source("flow-vue/src/index.ts"),
+      },
+      {
+        find: /^@brendenchu\/flow$/,
+        replacement: source("flow/src/index.ts"),
+      },
     ],
   },
   test: {

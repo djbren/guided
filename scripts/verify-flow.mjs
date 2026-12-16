@@ -1,0 +1,182 @@
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+
+/**
+ * Packs both Flow packages and installs them into a clean consumer, offline.
+ * The engine is exercised first with Vue absent, proving it needs nothing;
+ * then the Vue adapter and Vue are added, exercised and type-checked.
+ */
+const root = resolve(".");
+const temp = await mkdtemp(join(tmpdir(), "flow-package-"));
+
+/** @param {string[]} args */
+function npm(args) {
+  return execFileSync("npm", args, { cwd: temp, encoding: "utf8" });
+}
+
+/** @param {string} file */
+function node(file) {
+  execFileSync(process.execPath, [join(temp, file)], {
+    cwd: temp,
+    stdio: "pipe",
+  });
+}
+
+/**
+ * @param {string} file
+ * @param {string} lib Type libraries the consumer compiles with.
+ */
+function typecheck(file, lib) {
+  execFileSync(
+    process.execPath,
+    [
+      join(root, "node_modules/typescript/bin/tsc"),
+      "--noEmit",
+      "--strict",
+      "--lib",
+      lib,
+      "--module",
+      "NodeNext",
+      "--moduleResolution",
+      "NodeNext",
+      join(temp, file),
+    ],
+    { cwd: temp, stdio: "pipe" },
+  );
+}
+
+try {
+  /** @type {{ filename: string, name: string, files: { path: string }[] }[]} */
+  const packed = JSON.parse(
+    execFileSync(
+      "npm",
+      [
+        "pack",
+        "--workspace",
+        "packages/flow",
+        "--workspace",
+        "packages/flow-vue",
+        "--json",
+        "--pack-destination",
+        temp,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  /** @param {string} directory */
+  async function manifest(directory) {
+    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} */
+    const parsed = JSON.parse(
+      await readFile(join(directory, "package.json"), "utf8"),
+    );
+    return parsed;
+  }
+  const core = await manifest("packages/flow");
+  const adapter = await manifest("packages/flow-vue");
+  /** @param {string} name */
+  function tarball(name) {
+    const found = packed.find((entry) => entry.name === name);
+    if (!found) throw new Error(`npm pack produced no ${name} artifact.`);
+    const paths = found.files.map((file) => file.path);
+    for (const required of ["dist/index.js", "dist/index.d.ts", "README.md"])
+      if (!paths.includes(required))
+        throw new Error(`${name} is missing ${required}.`);
+    if (
+      paths.some((path) => !/^(dist\/|README\.md$|package\.json$)/.test(path))
+    )
+      throw new Error(`${name} has unexpected contents.`);
+    return join(temp, found.filename);
+  }
+  if (adapter.dependencies?.[core.name] !== core.version)
+    throw new Error(
+      `${adapter.name} must depend on exactly ${core.name}@${core.version}.`,
+    );
+
+  await writeFile(
+    join(temp, "package.json"),
+    JSON.stringify({ private: true, type: "module" }),
+  );
+  npm([
+    "install",
+    "--offline",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    tarball(core.name),
+  ]);
+
+  // Stage 1: the root entry works with Vue absent.
+  const vueInstalled = await access(join(temp, "node_modules/vue")).then(
+    () => true,
+    () => false,
+  );
+  if (vueInstalled)
+    throw new Error("Vue was installed although it is an optional peer.");
+  const name = JSON.stringify(core.name);
+  await writeFile(
+    join(temp, "core.mjs"),
+    `import { createFlow } from ${name};
+const flow = createFlow({ id: "check", revision: "1", steps: [{ id: "a" }, { id: "b" }] });
+const first = await flow.next();
+const second = await flow.next();
+if (first.status !== "advanced" || second.status !== "completed")
+  throw new Error("Packed engine journey failed.");`,
+  );
+  node("core.mjs");
+  await writeFile(
+    join(temp, "core.ts"),
+    `import { createFlow } from ${name};
+import type { FlowNextOutcome } from ${name};
+const flow = createFlow({ id: "check", revision: "1", steps: [{ id: "a" }] });
+const outcome: Promise<FlowNextOutcome> = flow.next();
+void outcome;`,
+  );
+  typecheck("core.ts", "ES2023");
+
+  // Stage 2: with the adapter and Vue installed, the adapter works and
+  // type-checks, including the engine types it re-exports.
+  const vue = adapter.devDependencies?.["vue"];
+  if (!vue)
+    throw new Error("vue is missing from the adapter's devDependencies.");
+  npm([
+    "install",
+    "--offline",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    tarball(adapter.name),
+    `vue@${vue}`,
+  ]);
+  const entry = JSON.stringify(adapter.name);
+  await writeFile(
+    join(temp, "vue.mjs"),
+    `import { effectScope } from "vue";
+import { useFlow } from ${entry};
+const scope = effectScope();
+const flow = scope.run(() => useFlow({ id: "check", revision: "1", steps: [{ id: "a", label: "A" }] }));
+if (flow.state.value.current !== "a") throw new Error("Packed adapter failed.");
+scope.stop();
+if (!flow.state.value.disposed) throw new Error("Packed adapter did not dispose.");`,
+  );
+  node("vue.mjs");
+  await writeFile(
+    join(temp, "vue.ts"),
+    `import { effectScope } from "vue";
+import { useFlow } from ${entry};
+import type { FlowNextOutcome, UseFlowReturn } from ${entry};
+const flow: UseFlowReturn | undefined = effectScope().run(() =>
+  useFlow({ id: "check", revision: "1", steps: [{ id: "a", label: "A" }] }),
+);
+const outcome: Promise<FlowNextOutcome> | undefined = flow?.next();
+void outcome;`,
+  );
+  typecheck("vue.ts", "ES2023,DOM");
+
+  console.log(
+    "Packed contents, the engine without Vue, and the Vue adapter (runtime and types) passed.",
+  );
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}

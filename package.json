@@ -1,9 +1,9 @@
 {
-  "name": "slides-workspace",
+  "name": "guided-workspace",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Slides: a Vue component for showing slides in sequence, with transitions. Early development. No public release.",
+  "description": "Guided: packages for step-by-step interfaces. Slides shows slides in sequence; Flow guides a journey of steps. Early development. No public release.",
   "engines": {
     "node": ">=26.13.1 <27",
     "npm": ">=11.20.0 <12"
@@ -12,7 +12,11 @@
   "workspaces": [
     "packages/slides",
     "packages/slides-vue",
-    "examples"
+    "packages/flow",
+    "packages/flow-vue",
+    "examples/slides",
+    "examples/flow",
+    "examples/intake"
   ],
   "scripts": {
     "format:check": "prettier --check .",
@@ -23,9 +27,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run build --workspaces",
-    "test:package": "node scripts/verify-package.mjs",
+    "test:package": "node scripts/verify-slides.mjs && node scripts/verify-flow.mjs",
     "test:browser": "playwright test",
-    "dev": "npm run dev --workspace examples",
+    "dev:slides": "npm run dev --workspace examples/slides",
+    "dev:flow": "npm run dev --workspace examples/flow",
+    "dev:intake": "npm run dev --workspace examples/intake",
     "check": "npm run format:check && npm run lint && npm run types && npm test && npm run build && npm run test:package && npm run test:browser",
     "audit": "npm audit --audit-level=low"
   },

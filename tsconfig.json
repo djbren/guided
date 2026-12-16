@@ -5,7 +5,9 @@
     // no build.
     "paths": {
       "@brendenchu/slides": ["./packages/slides/src/index.ts"],
-      "@brendenchu/slides-vue": ["./packages/slides-vue/src/index.ts"]
+      "@brendenchu/slides-vue": ["./packages/slides-vue/src/index.ts"],
+      "@brendenchu/flow": ["./packages/flow/src/index.ts"],
+      "@brendenchu/flow-vue": ["./packages/flow-vue/src/index.ts"]
     }
   },
   "include": [
@@ -14,10 +16,10 @@
     "packages/*/tests/**/*.ts",
     "tests/**/*.ts",
     "e2e/**/*.ts",
-    "examples/src/**/*.ts",
-    "examples/src/**/*.vue",
+    "examples/*/src/**/*.ts",
+    "examples/*/src/**/*.vue",
     "*.config.ts",
-    "examples/*.config.ts",
+    "examples/*/*.config.ts",
     "packages/*/*.config.ts"
   ],
   "vueCompilerOptions": {
