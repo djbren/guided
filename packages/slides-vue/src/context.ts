@@ -9,4 +9,5 @@ export interface SlideDeckContext {
   readonly request: (request: SlideDeckRequest) => void;
 }
 
-export const slideDeckContext: InjectionKey<SlideDeckContext> = Symbol("slides");
+export const slideDeckContext: InjectionKey<SlideDeckContext> =
+  Symbol("slides");

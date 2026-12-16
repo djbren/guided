@@ -63,11 +63,11 @@ prototype; changes need an owner decision recorded in
 Outcomes are values. Only programming mistakes throw (for example a malformed
 step list or duplicate IDs).
 
-| Action | Outcomes |
-| --- | --- |
-| `next()` | `advanced`, `completed`, `blocked` (`issues`), `validation-error` (`error`), `save-error` (`error`), `eligibility-error` (`stepId`, `error`), `in-progress`, `no-applicable-steps`, `unavailable`, `disposed` |
-| `back()`, `goTo(id)` | `moved`, `unavailable`, `in-progress`, `disposed` |
-| `restore(snapshot)` | `restored`, `incompatible` (`reason`), `eligibility-error`, `in-progress`, `disposed` |
+| Action               | Outcomes                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next()`             | `advanced`, `completed`, `blocked` (`issues`), `validation-error` (`error`), `save-error` (`error`), `eligibility-error` (`stepId`, `error`), `in-progress`, `no-applicable-steps`, `unavailable`, `disposed` |
+| `back()`, `goTo(id)` | `moved`, `unavailable`, `in-progress`, `disposed`                                                                                                                                                             |
+| `restore(snapshot)`  | `restored`, `incompatible` (`reason`), `eligibility-error`, `in-progress`, `disposed`                                                                                                                         |
 
 ## State
 

@@ -1,9 +1,5 @@
 /** Slot scopes for <SlideDeck>. */
-import type {
-  Slide,
-  SlidePhase,
-  SlideDeckValidity,
-} from "@brendenchu/slides";
+import type { Slide, SlidePhase, SlideDeckValidity } from "@brendenchu/slides";
 
 export interface SlideScope {
   readonly slide: Slide;

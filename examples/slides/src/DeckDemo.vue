@@ -38,7 +38,11 @@ const current = ref("intro");
         {{ slide.label }}
       </button>
     </nav>
-    <SlideDeck v-model:current="current" :slides="slides" label="A fictional plan">
+    <SlideDeck
+      v-model:current="current"
+      :slides="slides"
+      label="A fictional plan"
+    >
       <template #intro>
         <div class="card intro">
           <h3>A walking trail for the valley</h3>

@@ -34,11 +34,13 @@
 }
 
 /* fade */
-.slides[data-slides-transition="fade"] .slides-slide[data-slides-phase="entering"] {
+.slides[data-slides-transition="fade"]
+  .slides-slide[data-slides-phase="entering"] {
   animation: slides-fade-in var(--slides-duration) var(--slides-easing) both;
 }
 
-.slides[data-slides-transition="fade"] .slides-slide[data-slides-phase="leaving"] {
+.slides[data-slides-transition="fade"]
+  .slides-slide[data-slides-phase="leaving"] {
   animation: slides-fade-out var(--slides-duration) var(--slides-easing) both;
 }
 
@@ -48,7 +50,8 @@
   animation: slides-enter-next var(--slides-duration) var(--slides-easing) both;
 }
 
-.slides[data-slides-transition="slide"] .slides-slide[data-slides-phase="leaving"] {
+.slides[data-slides-transition="slide"]
+  .slides-slide[data-slides-phase="leaving"] {
   animation: slides-leave-next var(--slides-duration) var(--slides-easing) both;
 }
 

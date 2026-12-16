@@ -63,10 +63,10 @@ const slides = [
 
 ### Who moves the slides
 
-| You write | Behaviour |
-| --- | --- |
-| No `current` | Slides moves itself. |
-| `v-model:current="id"` | Slides asks, your value changes, Slides follows. |
+| You write                                           | Behaviour                                               |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| No `current`                                        | Slides moves itself.                                    |
+| `v-model:current="id"`                              | Slides asks, your value changes, Slides follows.        |
 | `:current="id"` with `@next`, `@previous` and `@go` | Slides only asks; you decide whether and where to move. |
 
 `can-next` and `can-previous` disable movement, and `loop` wraps from the last

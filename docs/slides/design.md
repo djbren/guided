@@ -43,16 +43,16 @@ destructure.
 createSlideDeck({ slides, current?, loop?, canNext?, canPrevious? }): SlideDeckStore
 ```
 
-| Member | Behaviour |
-| --- | --- |
-| `getState()` | The current `SlideDeckState`. |
-| `subscribe(listener)` | Notifies synchronously after each visible change; returns an unsubscribe function. |
-| `configure(options)` | Applies new `slides`, `loop`, `canNext` or `canPrevious` as reactive props change, settling any transition. A `current` is set exactly, without a transition, even when undeclared (S034). |
-| `request(kind)` | Returns the slide a `SlideDeckRequest` would show, or `null` when it is unavailable. It never moves. |
-| `show(id)` | Moves to `id`, works out the direction and starts a transition. Returns whether it moved (S033). |
-| `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`; `next` and `previous` keep their own direction. |
-| `settle()` | Ends the running transition. |
-| `dispose()` | Idempotent. Stops notifications; reads stay safe. |
+| Member                           | Behaviour                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getState()`                     | The current `SlideDeckState`.                                                                                                                                                              |
+| `subscribe(listener)`            | Notifies synchronously after each visible change; returns an unsubscribe function.                                                                                                         |
+| `configure(options)`             | Applies new `slides`, `loop`, `canNext` or `canPrevious` as reactive props change, settling any transition. A `current` is set exactly, without a transition, even when undeclared (S034). |
+| `request(kind)`                  | Returns the slide a `SlideDeckRequest` would show, or `null` when it is unavailable. It never moves.                                                                                       |
+| `show(id)`                       | Moves to `id`, works out the direction and starts a transition. Returns whether it moved (S033).                                                                                           |
+| `next()`, `previous()`, `go(id)` | Shorthand for `show(request(...))`; `next` and `previous` keep their own direction.                                                                                                        |
+| `settle()`                       | Ends the running transition.                                                                                                                                                               |
+| `dispose()`                      | Idempotent. Stops notifications; reads stay safe.                                                                                                                                          |
 
 A `SlideDeckRequest` is `{ type: "next" }`, `{ type: "previous" }` or
 `{ type: "go", id }`. Separating `request` from `show` is what lets a component
@@ -140,15 +140,15 @@ Slides follows the WAI-ARIA carousel pattern (S011):
 
 ### `<SlideDeck>`
 
-| Prop | Type | Notes |
-| --- | --- | --- |
-| `slides` | `Slide[]` | Required. |
-| `label` | `string` | Required, non-blank. Names the region. |
-| `current` | `string \| null` | Optional; supports `v-model:current`. |
-| `transition` | `string` | `none`, `fade` (default) or `slide`, or a custom name. |
-| `loop` | `boolean` | Default `false`. |
-| `can-next`, `can-previous` | `boolean` | Default `true`. Further limit movement. |
-| `swipe` | `boolean` | Default `true`. |
+| Prop                       | Type             | Notes                                                  |
+| -------------------------- | ---------------- | ------------------------------------------------------ |
+| `slides`                   | `Slide[]`        | Required.                                              |
+| `label`                    | `string`         | Required, non-blank. Names the region.                 |
+| `current`                  | `string \| null` | Optional; supports `v-model:current`.                  |
+| `transition`               | `string`         | `none`, `fade` (default) or `slide`, or a custom name. |
+| `loop`                     | `boolean`        | Default `false`.                                       |
+| `can-next`, `can-previous` | `boolean`        | Default `true`. Further limit movement.                |
+| `swipe`                    | `boolean`        | Default `true`.                                        |
 
 **Events:** `next`, `previous` and `go` (with the slide ID), emitted for every
 request, plus `update:current` with the requested slide's ID.

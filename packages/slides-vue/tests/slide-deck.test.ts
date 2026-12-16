@@ -252,7 +252,9 @@ describe("<SlideDeck> input", () => {
     inside.focus();
     await key(wrapper, "ArrowRight");
     await nextTick();
-    expect(document.activeElement).toBe(wrapper.get(".slides-viewport").element);
+    expect(document.activeElement).toBe(
+      wrapper.get(".slides-viewport").element,
+    );
   });
 
   it("leaves focus on the control used", async () => {
@@ -269,7 +271,9 @@ describe("<SlideDeck> announcements", () => {
   it("announces moves the user makes, not the first render or host changes", async () => {
     const wrapper = render({ current: "a" });
     const status = () => wrapper.get(".slides-status").text();
-    expect(wrapper.get(".slides-status").attributes("aria-live")).toBe("polite");
+    expect(wrapper.get(".slides-status").attributes("aria-live")).toBe(
+      "polite",
+    );
     expect(status()).toBe("");
     await wrapper.setProps({ current: "c" });
     expect(status()).toBe("");

@@ -10,7 +10,8 @@ withDefaults(
   { previousLabel: "Previous slide", nextLabel: "Next slide" },
 );
 const context = inject(slideDeckContext, null);
-if (!context) throw new Error("<SlideControls> must be placed inside <SlideDeck>.");
+if (!context)
+  throw new Error("<SlideControls> must be placed inside <SlideDeck>.");
 const { state, viewportId, request } = context;
 </script>
 
