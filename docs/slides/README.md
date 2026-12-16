@@ -101,7 +101,7 @@ A step engine such as Flow can own the position. Pass its current step as
 
 ## Requirements
 
-Node.js 26.13.1 and pnpm 12.29.0, pinned in `mise.toml`. Vue 3.5 is a peer
+Node.js 26.15.0 and pnpm 12.29.0, pinned in `mise.toml`. Vue 3.5 is a peer
 dependency.
 
 ## Run the checks
