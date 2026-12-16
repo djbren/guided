@@ -22,7 +22,7 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "vite build --config vite.library.config.ts && vue-tsc -p tsconfig.build.json && rollup -c rollup.types.config.mjs && node ../../scripts/copy-style.mjs"
+    "build": "tsdown"
   },
   "dependencies": {
     "@brendenchu/slides": "workspace:*"
@@ -31,6 +31,8 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "tsdown": "0.23.10",
+    "unplugin-vue": "8.0.1",
     "vue": "3.5.46"
   }
 }
