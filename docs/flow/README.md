@@ -79,6 +79,44 @@ const unsubscribe = flow.subscribe(() => render(flow.getState()));
   outcome directly.
 - One transition runs at a time; calls made meanwhile return `in-progress`.
 
+### Showing progress
+
+Flow has no progress component: `steps` holds what one needs. With `flow`
+from the example above:
+
+```vue
+<script setup lang="ts">
+import { computed } from "vue";
+
+const { steps } = flow;
+const done = computed(
+  () => steps.value.filter((step) => step.status === "done").length,
+);
+</script>
+
+<template>
+  <p>{{ done }} of {{ steps.length }} steps complete</p>
+  <progress :value="done" :max="steps.length" aria-label="Completed steps" />
+  <ol>
+    <li
+      v-for="step in steps"
+      :key="step.id"
+      :aria-current="step.status === 'current' ? 'step' : undefined"
+    >
+      <button
+        type="button"
+        :disabled="!flow.canGoTo(step.id)"
+        @click="flow.goTo(step.id)"
+      >
+        {{ step.label }}
+      </button>
+    </li>
+  </ol>
+</template>
+```
+
+`canGoTo` allows only earlier steps, so the list doubles as navigation back.
+
 ### Saving progress
 
 `snapshot()` returns `{ schema, flow, revision, current, completed }`, which
