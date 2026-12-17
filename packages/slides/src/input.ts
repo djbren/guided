@@ -1,6 +1,6 @@
 /**
  * Browser helper that turns keys and swipes inside a Slides into requests.
- * See docs/design.md, "Input" (S009, S028, S029).
+ * See docs/design.md, "Input" (S009, S028, S029, S036).
  */
 import type { SlideDeckRequest, SlideDeckState } from "./types.js";
 
@@ -30,14 +30,22 @@ export function attachInput(
   root: HTMLElement,
   options: SlideDeckInputOptions,
 ): () => void {
+  /** Moves follow the reading direction: next is to the left in right to left (S036). */
+  function rightToLeft(): boolean {
+    return getComputedStyle(root).direction === "rtl";
+  }
+
   function keydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (within(event.target, keyFields)) return;
     const { slides } = options.getState();
     const edge = { Home: slides.at(0), End: slides.at(-1) }[event.key];
+    const [forward, backward] = rightToLeft()
+      ? ["ArrowLeft", "ArrowRight"]
+      : ["ArrowRight", "ArrowLeft"];
     let request: SlideDeckRequest | undefined;
-    if (event.key === "ArrowRight") request = { type: "next" };
-    else if (event.key === "ArrowLeft") request = { type: "previous" };
+    if (event.key === forward) request = { type: "next" };
+    else if (event.key === backward) request = { type: "previous" };
     else if (edge) request = { type: "go", id: edge.id };
     if (!request) return;
     event.preventDefault();
@@ -58,7 +66,8 @@ export function attachInput(
     const dx = event.clientX - from.x;
     const dy = event.clientY - from.y;
     if (Math.abs(dx) < swipeThreshold || Math.abs(dx) <= Math.abs(dy)) return;
-    options.request({ type: dx < 0 ? "next" : "previous" });
+    const forward = rightToLeft() ? dx > 0 : dx < 0;
+    options.request({ type: forward ? "next" : "previous" });
   }
   function pointercancel(): void {
     start = undefined;

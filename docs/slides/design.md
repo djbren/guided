@@ -101,6 +101,8 @@ Without a `current` option, the first slide is shown.
   next frame.
 - Reduced-motion preferences are handled in `style.css`: `slide` falls back to
   `fade`, and `fade` to `none`.
+- In a right-to-left page, `slide` mirrors: the next slide enters from the
+  left (S036).
 - No JavaScript animation hooks in the first version.
 
 ## Input
@@ -109,8 +111,13 @@ Without a `current` option, the first slide is shown.
   including on buttons inside a slide. Keys are ignored while focus is in any
   input (text fields, sliders, radios and the rest), a text area, a select or
   editable content, so their own arrow keys keep working (S028, S035).
+- Moves follow the reading direction, read from the root's computed
+  `direction` (S036). Left to right, Right is next and Left is previous; right
+  to left, Left is next and Right is previous. Home and End always go to the
+  first and last slide.
 - A horizontal pointer swipe of at least 48 px, when it is more horizontal
-  than vertical, requests `next` or `previous`. Swipes that start on a form
+  than vertical, requests `next` or `previous`: a swipe against the reading
+  direction (leftward, or rightward in right to left) is next. Swipes that start on a form
   control are ignored. Swiping is on by default and is turned off with
   `:swipe="false"`.
 - No scroll-wheel navigation and no autoplay (S010).

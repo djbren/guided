@@ -129,3 +129,64 @@ test("the layout never scrolls sideways", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+test.describe("right to left", () => {
+  // Movement follows the reading direction: the next slide is to the left.
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/harness.html?transition=slide");
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+  });
+
+  test("Left moves to the next slide and Right to the previous", async ({
+    page,
+  }) => {
+    await page.locator(".slides-viewport").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(shown(page)).toHaveText("Meadow");
+    await page.keyboard.press("ArrowRight");
+    await expect(shown(page)).toHaveText("Harbour");
+  });
+
+  test("a swipe to the right moves to the next slide", async ({ page }) => {
+    const box = await page.locator(".slides-viewport").boundingBox();
+    if (!box) throw new Error("The viewport is not visible.");
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 120, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(shown(page)).toHaveText("Meadow");
+  });
+
+  test("the next slide enters from the left", async ({ page }) => {
+    const viewport = await page.locator(".slides-viewport").boundingBox();
+    if (!viewport) throw new Error("The viewport is not visible.");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await next(page);
+    const entering = page.locator(".slides-slide[data-slides-phase=entering]");
+    // Hold the animation at its start to read where the slide comes from.
+    await entering.evaluate((element) => {
+      for (const animation of element.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    });
+    const start = await entering.boundingBox();
+    if (!start) throw new Error("The entering slide is not visible.");
+    expect(start.x).toBeLessThan(viewport.x);
+  });
+
+  test("reduced motion still fades, whichever way the move goes", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await next(page);
+    expect(await animation(page, "entering")).toBe("slides-fade-in");
+    await expect(slides(page)).toHaveCount(1);
+    await page.getByRole("button", { name: "Previous slide" }).click();
+    expect(await animation(page, "entering")).toBe("slides-fade-in");
+  });
+});

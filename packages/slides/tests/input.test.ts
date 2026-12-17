@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachInput, createSlideDeck } from "../src/index.js";
 import type { SlideDeckRequest } from "../src/index.js";
 
@@ -56,7 +56,20 @@ function find(root: Element, selector: string): Element {
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.restoreAllMocks();
 });
+
+/** happy-dom always computes left to right, so right to left is stubbed. */
+function rightToLeft() {
+  const computed = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+    const style = computed(element);
+    return new Proxy(style, {
+      get: (target, name) =>
+        name === "direction" ? "rtl" : Reflect.get(target, name, target),
+    });
+  });
+}
 
 describe("keys", () => {
   it("maps Left, Right, Home and End to requests and prevents their default", () => {
@@ -140,5 +153,28 @@ describe("swipes", () => {
     const { root, requests } = setup(false);
     swipe(root, -80);
     expect(requests).toEqual([]);
+  });
+});
+
+describe("right to left", () => {
+  it("maps Left to next and Right to previous; Home and End are unchanged", () => {
+    rightToLeft();
+    const { root, requests } = setup();
+    for (const name of ["ArrowLeft", "ArrowRight", "Home", "End"])
+      key(root, name);
+    expect(requests).toEqual([
+      { type: "next" },
+      { type: "previous" },
+      { type: "go", id: "a" },
+      { type: "go", id: "c" },
+    ]);
+  });
+
+  it("requests next for a rightward swipe and previous for a leftward one", () => {
+    rightToLeft();
+    const { root, requests } = setup();
+    swipe(root, 48);
+    swipe(root, -60);
+    expect(requests).toEqual([{ type: "next" }, { type: "previous" }]);
   });
 });

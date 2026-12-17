@@ -65,11 +65,36 @@
   animation-name: slides-leave-previous;
 }
 
+/* Right to left: the next slide enters from the left (S036). */
+.slides[data-slides-transition="slide"]:dir(rtl)
+  .slides-slide[data-slides-phase="entering"] {
+  animation-name: slides-enter-previous;
+}
+
+.slides[data-slides-transition="slide"]:dir(rtl)
+  .slides-slide[data-slides-phase="leaving"] {
+  animation-name: slides-leave-previous;
+}
+
+.slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
+  .slides-slide[data-slides-phase="entering"] {
+  animation-name: slides-enter-next;
+}
+
+.slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
+  .slides-slide[data-slides-phase="leaving"] {
+  animation-name: slides-leave-next;
+}
+
 /* Reduced motion: slide falls back to fade, and fade to none (S021). */
 @media (prefers-reduced-motion: reduce) {
   .slides[data-slides-transition="slide"]
     .slides-slide[data-slides-phase="entering"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
+    .slides-slide[data-slides-phase="entering"],
+  .slides[data-slides-transition="slide"]:dir(rtl)
+    .slides-slide[data-slides-phase="entering"],
+  .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
     .slides-slide[data-slides-phase="entering"] {
     animation-name: slides-fade-in;
   }
@@ -77,6 +102,10 @@
   .slides[data-slides-transition="slide"]
     .slides-slide[data-slides-phase="leaving"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
+    .slides-slide[data-slides-phase="leaving"],
+  .slides[data-slides-transition="slide"]:dir(rtl)
+    .slides-slide[data-slides-phase="leaving"],
+  .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
     .slides-slide[data-slides-phase="leaving"] {
     animation-name: slides-fade-out;
   }
