@@ -1,7 +1,6 @@
 /**
  * Markup every framework package renders the same way: the WAI-ARIA carousel
- * attributes and Slides' `data-slides-*` hooks. See docs/design.md,
- * "Accessibility" and "Styling".
+ * attributes and Slides' `data-slides-*` hooks.
  */
 import type { SlideDeckState } from "./types.js";
 
@@ -32,7 +31,7 @@ export function rootAttributes(
   };
 }
 
-/** For a mounted slide: a group labelled "n of m" (S030). */
+/** For a mounted slide: a group labelled "n of m". */
 export function slideAttributes(
   state: SlideDeckState,
   id: string,
@@ -50,7 +49,7 @@ export function slideAttributes(
   };
 }
 
-/** The live announcement for the current slide (S030, S031). */
+/** The live announcement for the current slide. */
 export function announcement(state: SlideDeckState): string {
   const slide = state.currentSlide;
   return slide

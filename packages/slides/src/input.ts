@@ -1,6 +1,5 @@
 /**
  * Browser helper that turns keys and swipes inside a Slides into requests.
- * See docs/design.md, "Input" (S009, S028, S029, S036).
  */
 import type { SlideDeckRequest, SlideDeckState } from "./types.js";
 
@@ -12,13 +11,13 @@ export interface SlideDeckInputOptions {
   readonly swipe: () => boolean;
 }
 
-/** The minimum horizontal travel for a swipe, in CSS pixels (S029). */
+/** The minimum horizontal travel for a swipe, in CSS pixels. */
 export const swipeThreshold = 48;
 
 const editable = '[contenteditable]:not([contenteditable="false"])';
-/** Where arrow, Home and End keys belong to the element (S028). */
+/** Where arrow, Home and End keys belong to the element. */
 const keyFields = `input, textarea, select, ${editable}`;
-/** Form controls, where a press never starts a swipe (S029). */
+/** Form controls, where a press never starts a swipe. */
 const swipeFields = `input, textarea, select, button, ${editable}`;
 
 function within(target: EventTarget | null, selector: string): boolean {
@@ -30,7 +29,7 @@ export function attachInput(
   root: HTMLElement,
   options: SlideDeckInputOptions,
 ): () => void {
-  /** Moves follow the reading direction: next is to the left in right to left (S036). */
+  /** Moves follow the reading direction: next is to the left in right to left. */
   function rightToLeft(): boolean {
     return getComputedStyle(root).direction === "rtl";
   }

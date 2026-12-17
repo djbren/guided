@@ -1,4 +1,4 @@
-/** Slides' slide state and moves. Behaviour follows docs/design.md. */
+/** Slides' slide state and moves. */
 import type {
   SlideDeckStore,
   SlideDeckDirection,

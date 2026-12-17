@@ -1,4 +1,4 @@
-/** Flow's Vue adapter. See docs/design.md, "Vue adapter". */
+/** Flow's Vue adapter. */
 import {
   computed,
   getCurrentScope,

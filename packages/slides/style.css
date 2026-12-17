@@ -1,7 +1,7 @@
 /*
  * Slides' optional stylesheet: layout, the built-in transitions and default
  * controls. Theme it with the --slides-* custom properties below. Slides works
- * unstyled; nothing here is required. See docs/design.md, "Styling".
+ * unstyled; nothing here is required.
  */
 
 .slides {
@@ -65,7 +65,7 @@
   animation-name: slides-leave-previous;
 }
 
-/* Right to left: the next slide enters from the left (S036). */
+/* Right to left: the next slide enters from the left. */
 .slides[data-slides-transition="slide"]:dir(rtl)
   .slides-slide[data-slides-phase="entering"] {
   animation-name: slides-enter-previous;
@@ -86,7 +86,7 @@
   animation-name: slides-leave-next;
 }
 
-/* Reduced motion: slide falls back to fade, and fade to none (S021). */
+/* Reduced motion: slide falls back to fade, and fade to none. */
 @media (prefers-reduced-motion: reduce) {
   .slides[data-slides-transition="slide"]
     .slides-slide[data-slides-phase="entering"],

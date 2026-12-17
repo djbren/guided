@@ -5,7 +5,7 @@ import type { SlideDeckRequest, SlideDeckState } from "@brendenchu/slides";
 export interface SlideDeckContext {
   readonly state: Readonly<Ref<SlideDeckState>>;
   readonly viewportId: string;
-  /** Handles a request the user made, under the control rules (S006, S024). */
+  /** Handles a request the user made, under the control rules. */
   readonly request: (request: SlideDeckRequest) => void;
 }
 

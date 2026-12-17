@@ -1,4 +1,4 @@
-/** Flow's framework-neutral journey engine. Behaviour follows docs/design.md. */
+/** Flow's framework-neutral journey engine. */
 import type {
   Flow,
   FlowMoveOutcome,

@@ -1,4 +1,4 @@
-/** Public contracts for Slides' framework-neutral core. See docs/design.md. */
+/** Public contracts for Slides' framework-neutral core. */
 
 /** One slide's declaration. */
 export interface Slide {

@@ -28,8 +28,8 @@ const props = withDefaults(
     slides: readonly Slide[];
     /** Non-blank accessible name for the carousel region. */
     label: string;
-    /** The shown slide. Bound, Slides only requests moves (S006, S024). */
-    // eslint-disable-next-line vue/require-default-prop -- undefined means unbound (S006, S024).
+    /** The shown slide. Bound, Slides only requests moves. */
+    // eslint-disable-next-line vue/require-default-prop -- undefined means unbound.
     current?: string | null;
     transition?: string;
     loop?: boolean;
@@ -126,7 +126,7 @@ watch(
     cancelMotion = undefined;
     if (!moving || !mounted) return;
     // Before rendering, while the outgoing slide is still focusable: browsers
-    // drop focus from an element as soon as it becomes inert (S011).
+    // drop focus from an element as soon as it becomes inert.
     const outgoing = viewport.value?.querySelector(
       `[data-slides-slide="${CSS.escape(state.value.leaving ?? "")}"]`,
     );

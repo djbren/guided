@@ -1,7 +1,6 @@
 /**
  * Browser helper that ends a move when its slides' CSS transitions and
- * animations finish. Call it only in the browser. See docs/design.md,
- * "Transitions".
+ * animations finish. Call it only in the browser.
  */
 
 /** Reads a computed time list, such as "0.2s, 150ms", in milliseconds. */

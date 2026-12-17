@@ -1,7 +1,7 @@
 /**
  * The browser-test harness: one <SlideDeck> configured from the URL. Each
  * framework package provides the same page, so e2e specs run against all of
- * them (S023). Parameters: transition, loop, bound.
+ * them. Parameters: transition, loop, bound.
  */
 import { createApp, defineComponent, h, ref } from "vue";
 import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";

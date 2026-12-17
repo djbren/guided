@@ -1,4 +1,4 @@
-/** Public contracts for Flow's framework-neutral engine. See docs/design.md. */
+/** Public contracts for Flow's framework-neutral engine. */
 
 /** One step in a journey, in declaration order. */
 export interface FlowStep {
