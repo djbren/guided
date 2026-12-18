@@ -88,6 +88,50 @@ An immutable object, replaced only when something visible changes:
 `subscribe(listener)` notifies synchronously after each change and returns an
 unsubscribe function. `dispose()` is idempotent; reads stay safe afterwards.
 
+### States
+
+Every state Flow reports is one of these, and only these moves connect them
+(F029). Each state is its `status`, with `pending` where it is set.
+
+```mermaid
+stateDiagram-v2
+    state "active" as Active
+    state "active, validating" as Validating
+    state "active, saving" as Saving
+    state "complete" as Complete
+    state "empty" as Empty
+
+    [*] --> Active: a step applies
+    [*] --> Empty: no step applies
+
+    Active --> Active: next() skips, or advances without callbacks, back(), goTo()
+    Active --> Validating: next()
+    Active --> Saving: next() without validate
+    Active --> Complete: next() skips or leaves the last step without callbacks
+    Active --> Empty: next() when nothing applies
+
+    Validating --> Active: blocked or error, or advanced without save
+    Validating --> Saving: valid
+    Validating --> Complete: valid on the last step, without save
+    Validating --> Empty: valid, without save, and nothing applies
+
+    Saving --> Active: advanced, save-error or eligibility-error
+    Saving --> Complete: saved on the last step
+    Saving --> Empty: saved, and nothing applies
+
+    Complete --> Active: back(), goTo()
+    Empty --> Empty: next() while nothing applies
+    Empty --> Active: next() once a step applies
+    Empty --> Complete: next() when every applying step is complete
+```
+
+- `restore()` moves from any state without `pending` to `active`, `complete`
+  or `empty`.
+- `dispose()` is final and possible from any state. The state keeps its
+  `status` and sets `disposed`; nothing is notified afterwards.
+- `validating` and `saving` occur only while `active`, and `complete` always
+  has at least one eligible step.
+
 ## Snapshot and restore
 
 - `snapshot()` returns `{ schema: 1, flow, revision, current, completed }`.

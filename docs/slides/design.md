@@ -77,6 +77,36 @@ hand a request to its parent instead of applying it (S006).
 
 Without a `current` option, the first slide is shown.
 
+#### States
+
+Every state Slides reports is one of these, and only these moves connect them
+(S037). Each state is its `validity`, with `phase` where it can vary.
+
+```mermaid
+stateDiagram-v2
+    state "valid, idle" as Idle
+    state "valid, moving" as Moving
+    state "invalid-current" as InvalidCurrent
+    state "empty" as Empty
+    state "invalid-slides" as InvalidSlides
+
+    [*] --> Idle: declared slides, known current
+    [*] --> InvalidCurrent: unknown current
+    [*] --> Empty: no slides
+    [*] --> InvalidSlides: bad declarations
+
+    Idle --> Moving: next(), previous(), go(), show()
+    Moving --> Moving: another move
+    Moving --> Idle: settle()
+    InvalidCurrent --> Idle: go() or show() to a declared slide
+```
+
+- `configure()` moves from any state to any idle state, settling a running
+  transition.
+- `dispose()` is final and possible from any state; reads keep the last state.
+- Only `valid` has a `moving` phase: `leaving` and `direction` are set exactly
+  while moving.
+
 ### Moving
 
 - `next` and `previous` move by one. With `loop`, they wrap from the last

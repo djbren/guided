@@ -189,6 +189,12 @@ function step(model: Model, real: Real, action: () => void): void {
   action();
   const after = real.deck.getState();
   expect(after).toEqual(expect.objectContaining(expected(model)));
+  // The design's state diagram: only a valid deck moves, and leaving and
+  // direction are set exactly while it does.
+  const moving = after.phase === "moving";
+  if (moving) expect(after.validity).toBe("valid");
+  expect(after.leaving !== null).toBe(moving);
+  expect(after.direction !== null).toBe(moving);
   expect(Object.isFrozen(after)).toBe(true);
   expect(Object.isFrozen(after.slides)).toBe(true);
   expect(after.diagnostics.length > 0).toBe(

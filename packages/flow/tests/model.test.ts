@@ -74,6 +74,8 @@ const applies = (host: Host, id: string) => host.eligible.get(id) ?? true;
 function checkState(host: Host, state: FlowState): void {
   if (state.status === "active") expect(state.current).not.toBeNull();
   else expect(state.current).toBeNull();
+  // The design's state diagram: callbacks run only while active.
+  if (state.pending !== null) expect(state.status).toBe("active");
 
   // Completed steps are unique, in declaration order and, while a step is
   // current, all before it.
@@ -115,6 +117,7 @@ async function step(
     expect(real.seen.at(-1) ?? before).toBe(after);
     let previous = before;
     for (const seen of real.seen) {
+      checkState(real.host, seen);
       expect(seen).not.toBe(previous);
       expect(seen).not.toEqual(previous);
       previous = seen;
