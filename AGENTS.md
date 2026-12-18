@@ -11,10 +11,12 @@ Demos are in `examples/` (`slides`, `flow`, and `intake`, where Flow drives
 Slides), with their browser tests in `e2e/`. Run scripts from the root.
 
 - Read the product's docs in `docs/slides/` or `docs/flow/` (usage, design,
-  decisions, tasks) before changing its behaviour. The design and decisions
+  decisions) before changing its behaviour. The design and decisions
   are binding: a change that contradicts them records an owner decision and
   updates both in the same commit. Repository-wide decisions are in
   [docs/decisions.md](docs/decisions.md).
+- The owner tracks planned work and ideas outside this repository. Keep no task
+  lists in the repository.
 - Keep the products independent. Neither imports the other; they connect
   through Slides' props and events. Each core imports nothing outside itself,
   and each Vue package reaches its core only by package name;
