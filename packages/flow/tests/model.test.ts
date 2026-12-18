@@ -91,6 +91,11 @@ function checkState(host: Host, state: FlowState): void {
     expect(state.position).toBeLessThanOrEqual(state.count);
   } else expect(state.position).toBe(0);
   if (state.status === "complete") expect(state.count).toBeGreaterThan(0);
+  // The state type fixes these, so the engine must report them.
+  if (state.status === "empty") {
+    expect(state.count).toBe(0);
+    expect(state.canBack).toBe(false);
+  }
 
   const idle = state.pending === null && !state.disposed;
   expect(state.canNext).toBe(idle && state.current !== null);

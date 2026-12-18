@@ -75,15 +75,26 @@ step list or duplicate IDs).
 
 ## State
 
-An immutable object, replaced only when something visible changes:
+The state is an immutable object, replaced only when something visible changes.
+`FlowState` is a union on `status` (F030), so checking `status` narrows the
+fields that are fixed in that status:
 
-- `status`: `active`, `complete` or `empty` (no applicable steps)
-- `pending`: `validating`, `saving` or `null`
-- `current`: the current step ID, or `null`
-- `completed`: completed step IDs
-- `position` and `count` over the eligible steps ("n of m")
-- `canNext`, `canBack`
-- `disposed`
+| Field       | `active`                                                | `complete`                 | `empty`            |
+| ----------- | ------------------------------------------------------- | -------------------------- | ------------------ |
+| `pending`   | `validating`, `saving` or `null`                        | `null`                     | `null`             |
+| `current`   | the current step ID                                     | `null`                     | `null`             |
+| `completed` | completed step IDs                                      | completed step IDs         | completed step IDs |
+| `position`  | one-based, over eligible steps                          | `0`                        | `0`                |
+| `count`     | eligible steps                                          | eligible steps, at least 1 | `0`                |
+| `canNext`   | nothing pending, not disposed                           | `false`                    | `false`            |
+| `canBack`   | an earlier eligible step, nothing pending, not disposed | `true` until disposed      | `false`            |
+| `disposed`  | whether `dispose()` was called                          | the same                   | the same           |
+
+`canNext` means a step is current and nothing is pending or disposed, so a Next
+button is enabled only when it can act on that step. An `empty` journey resumes
+when the host calls `next()` after the answers change (F021, F027), not from a
+button. The package exports each state as `FlowActiveState`,
+`FlowCompleteState` and `FlowEmptyState`.
 
 `subscribe(listener)` notifies synchronously after each change and returns an
 unsubscribe function. `dispose()` is idempotent; reads stay safe afterwards.

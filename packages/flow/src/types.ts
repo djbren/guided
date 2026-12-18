@@ -32,28 +32,62 @@ export interface FlowOptions {
   readonly save?: (stepId: string) => void | Promise<void>;
 }
 
-/** `active` while a step is current, `complete` when done, `empty` when no step applies. */
-export type FlowStatus = "active" | "complete" | "empty";
-
-/** The callback phase of the running transition, if any. */
-export type FlowPending = "validating" | "saving" | null;
-
-/** Immutable view of a journey, replaced only when something visible changes. */
-export interface FlowState {
-  readonly status: FlowStatus;
-  readonly pending: FlowPending;
-  /** The current step ID, or null when complete or empty. */
-  readonly current: string | null;
+/** Fields every state shares. */
+interface FlowStateBase {
   /** Completed step IDs in declaration order. */
   readonly completed: readonly string[];
-  /** One-based position of the current step among eligible steps, or 0. */
+  readonly disposed: boolean;
+}
+
+/** A step is current. */
+export interface FlowActiveState extends FlowStateBase {
+  readonly status: "active";
+  /** The callback phase of the running transition, if any. */
+  readonly pending: "validating" | "saving" | null;
+  readonly current: string;
+  /** One-based position of the current step among eligible steps. */
   readonly position: number;
   /** Number of eligible steps at the last evaluation. */
   readonly count: number;
+  /** A step is current, and nothing is pending or disposed. */
   readonly canNext: boolean;
   readonly canBack: boolean;
-  readonly disposed: boolean;
 }
+
+/** Every eligible step is complete; there is at least one. */
+export interface FlowCompleteState extends FlowStateBase {
+  readonly status: "complete";
+  readonly pending: null;
+  readonly current: null;
+  readonly position: 0;
+  readonly count: number;
+  readonly canNext: false;
+  /** Reopens the last step; false only once disposed. */
+  readonly canBack: boolean;
+}
+
+/** No step applies. `next()` resumes once one does. */
+export interface FlowEmptyState extends FlowStateBase {
+  readonly status: "empty";
+  readonly pending: null;
+  readonly current: null;
+  readonly position: 0;
+  readonly count: 0;
+  readonly canNext: false;
+  readonly canBack: false;
+}
+
+/**
+ * Immutable view of a journey, replaced only when something visible changes.
+ * Checking `status` narrows the fields that are fixed in that status.
+ */
+export type FlowState = FlowActiveState | FlowCompleteState | FlowEmptyState;
+
+/** `active` while a step is current, `complete` when done, `empty` when no step applies. */
+export type FlowStatus = FlowState["status"];
+
+/** The callback phase of the running transition, if any. */
+export type FlowPending = FlowActiveState["pending"];
 
 /** Serializable progress; the host owns storage. */
 export interface FlowSnapshot {

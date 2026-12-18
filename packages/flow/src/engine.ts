@@ -12,12 +12,32 @@ import type {
   FlowValidation,
 } from "./types.js";
 
-interface Model {
-  readonly current: string | null;
+/** Where the journey is, and what only that place has. */
+type Place =
+  | {
+      readonly kind: "active";
+      readonly current: string;
+      readonly pending: FlowPending;
+    }
+  | { readonly kind: "complete" }
+  | { readonly kind: "empty" };
+
+/** The journey's progress: where it is, what is done and what applied last. */
+type Model = Place & {
   readonly completed: ReadonlySet<string>;
   readonly eligible: readonly string[];
-  readonly complete: boolean;
-  readonly pending: FlowPending;
+};
+
+/** At rest on `current`, or ending as `none` when there is no step to be on. */
+function resting(
+  current: string | null | undefined,
+  completed: ReadonlySet<string>,
+  eligible: readonly string[],
+  none: "complete" | "empty",
+): Model {
+  return current === null || current === undefined
+    ? { kind: none, completed, eligible }
+    : { kind: "active", current, pending: null, completed, eligible };
 }
 
 function copySteps(steps: unknown): readonly FlowStep[] {
@@ -117,13 +137,7 @@ export function createFlow(options: FlowOptions): Flow {
 
   const initial = evaluate();
   if ("error" in initial) throw initial.error;
-  let model: Model = {
-    current: initial.ids[0] ?? null,
-    completed: new Set(),
-    eligible: initial.ids,
-    complete: false,
-    pending: null,
-  };
+  let model: Model = resting(initial.ids[0], new Set(), initial.ids, "empty");
   const listeners = new Set<() => void>();
   let notifying = false;
   let disposed = false;
@@ -131,24 +145,46 @@ export function createFlow(options: FlowOptions): Flow {
   const ended = (): boolean => disposed;
 
   function view(): FlowState {
-    const { current, eligible: ids, pending } = model;
-    const index = current === null ? -1 : ids.indexOf(current);
+    const completed = Object.freeze(
+      steps.map((s) => s.id).filter((id) => model.completed.has(id)),
+    );
+    const ids = model.eligible;
+    const shared = {
+      pending: null,
+      current: null,
+      position: 0,
+      completed,
+    } as const;
+    if (model.kind === "complete")
+      return Object.freeze({
+        status: "complete",
+        ...shared,
+        count: ids.length,
+        canNext: false,
+        canBack: !disposed && ids.length > 0,
+        disposed,
+      });
+    if (model.kind === "empty")
+      return Object.freeze({
+        status: "empty",
+        ...shared,
+        count: 0,
+        canNext: false,
+        canBack: false,
+        disposed,
+      });
+    const { current, pending } = model;
+    const index = ids.indexOf(current);
     const idle = pending === null && !disposed;
     return Object.freeze({
-      status: model.complete
-        ? "complete"
-        : current === null
-          ? "empty"
-          : "active",
+      status: "active",
       pending,
       current,
-      completed: Object.freeze(
-        steps.map((s) => s.id).filter((id) => model.completed.has(id)),
-      ),
+      completed,
       position: index + 1,
       count: ids.length,
-      canNext: idle && current !== null,
-      canBack: idle && (model.complete ? ids.length > 0 : index > 0),
+      canNext: idle,
+      canBack: idle && index > 0,
       disposed,
     });
   }
@@ -195,7 +231,7 @@ export function createFlow(options: FlowOptions): Flow {
   }
 
   function busy(): boolean {
-    return notifying || model.pending !== null;
+    return notifying || (model.kind === "active" && model.pending !== null);
   }
 
   /** The first eligible step declared after `id`, if any. */
@@ -211,54 +247,52 @@ export function createFlow(options: FlowOptions): Flow {
     completed: ReadonlySet<string>,
   ): FlowNextOutcome {
     const target = following(from, ids);
-    const complete = target === undefined;
-    commit({
-      current: target ?? null,
-      completed,
-      eligible: ids,
-      complete,
-      pending: null,
-    });
-    return { status: complete ? "completed" : "advanced" };
+    commit(resting(target, completed, ids, "complete"));
+    return { status: target === undefined ? "completed" : "advanced" };
+  }
+
+  /** Marks the callback phase of the running transition; only a current step has one. */
+  function pend(pending: FlowPending): void {
+    if (model.kind === "active") commit({ ...model, pending });
   }
 
   /** Ends a transition without moving. */
   function release(outcome: FlowNextOutcome): FlowNextOutcome {
-    commit({ ...model, pending: null });
+    pend(null);
     return outcome;
   }
 
   async function next(): Promise<FlowNextOutcome> {
     if (disposed) return { status: "disposed" };
     if (busy()) return { status: "in-progress" };
-    if (model.complete) return { status: "unavailable" };
+    if (model.kind === "complete") return { status: "unavailable" };
     const before = evaluate();
     if ("error" in before) return { status: "eligibility-error", ...before };
     if (before.ids.length === 0) {
-      commit({ ...model, current: null, eligible: before.ids });
+      commit({
+        kind: "empty",
+        completed: model.completed,
+        eligible: before.ids,
+      });
       return { status: "no-applicable-steps" };
     }
-    const current = model.current;
-    if (current === null) {
+    if (model.kind === "empty") {
       const target = before.ids.find((id) => !model.completed.has(id));
-      const complete = target === undefined;
-      const completed = complete
-        ? model.completed
-        : new Set([...model.completed].filter((id) => rank(id) < rank(target)));
-      commit({
-        current: target ?? null,
-        completed,
-        eligible: before.ids,
-        complete,
-        pending: null,
-      });
-      return { status: complete ? "completed" : "advanced" };
+      const completed =
+        target === undefined
+          ? model.completed
+          : new Set(
+              [...model.completed].filter((id) => rank(id) < rank(target)),
+            );
+      commit(resting(target, completed, before.ids, "complete"));
+      return { status: target === undefined ? "completed" : "advanced" };
     }
+    const current = model.current;
     if (!before.ids.includes(current))
       return advance(current, before.ids, model.completed);
 
     if (validate) {
-      commit({ ...model, pending: "validating" });
+      pend("validating");
       let verdict: unknown;
       try {
         verdict = await validate(current);
@@ -281,7 +315,7 @@ export function createFlow(options: FlowOptions): Flow {
         );
     }
     if (save) {
-      commit({ ...model, pending: "saving" });
+      pend("saving");
       try {
         await save(current);
       } catch (error) {
@@ -295,13 +329,7 @@ export function createFlow(options: FlowOptions): Flow {
       return release({ status: "eligibility-error", ...after });
     const completed = new Set(model.completed).add(current);
     if (after.ids.length === 0) {
-      commit({
-        current: null,
-        completed,
-        eligible: after.ids,
-        complete: false,
-        pending: null,
-      });
+      commit({ kind: "empty", completed, eligible: after.ids });
       return { status: "no-applicable-steps" };
     }
     return advance(current, after.ids, completed);
@@ -318,8 +346,8 @@ export function createFlow(options: FlowOptions): Flow {
   function behind(id: string): boolean {
     const at = rank(id);
     if (!model.eligible.includes(id)) return false;
-    if (model.complete) return true;
-    return model.current !== null && at < rank(model.current);
+    if (model.kind === "complete") return true;
+    return model.kind === "active" && at < rank(model.current);
   }
 
   /** Reopens `id`: it becomes current and it and every later step lose completion. */
@@ -328,18 +356,25 @@ export function createFlow(options: FlowOptions): Flow {
     const completed = new Set(
       [...model.completed].filter((done) => rank(done) < at),
     );
-    commit({ ...model, current: id, completed, complete: false });
+    commit({
+      kind: "active",
+      current: id,
+      pending: null,
+      completed,
+      eligible: model.eligible,
+    });
     return { status: "moved" };
   }
 
   function back(): FlowMoveOutcome {
     if (disposed) return { status: "disposed" };
     if (busy()) return { status: "in-progress" };
-    const target = model.complete
-      ? model.eligible.at(-1)
-      : model.current === null
-        ? undefined
-        : model.eligible.filter((id) => behind(id)).at(-1);
+    const target =
+      model.kind === "complete"
+        ? model.eligible.at(-1)
+        : model.kind === "active"
+          ? model.eligible.filter((id) => behind(id)).at(-1)
+          : undefined;
     return target === undefined ? { status: "unavailable" } : reopen(target);
   }
 
@@ -360,7 +395,7 @@ export function createFlow(options: FlowOptions): Flow {
       schema: 1,
       flow: options.id,
       revision: options.revision,
-      current: model.current,
+      current: model.kind === "active" ? model.current : null,
       completed: [...state.completed],
     };
   }
@@ -393,12 +428,13 @@ export function createFlow(options: FlowOptions): Flow {
       ids.includes(wanted) &&
       ids.every((id) => rank(id) >= rank(wanted) || done.has(id));
     const current = resumable ? wanted : (gap ?? null);
-    const complete = ids.length > 0 && current === null;
     const completed =
       current === null
         ? done
         : new Set([...done].filter((id) => rank(id) < rank(current)));
-    commit({ current, completed, eligible: ids, complete, pending: null });
+    commit(
+      resting(current, completed, ids, ids.length > 0 ? "complete" : "empty"),
+    );
     return { status: "restored" };
   }
 
@@ -420,7 +456,7 @@ export function createFlow(options: FlowOptions): Flow {
     if (disposed) return;
     disposed = true;
     listeners.clear();
-    model = { ...model, pending: null };
+    if (model.kind === "active") model = { ...model, pending: null };
     state = view();
   }
 
