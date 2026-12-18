@@ -60,20 +60,30 @@ hand a request to its parent instead of applying it (S006).
 
 ### State
 
-`SlideDeckState` is immutable and replaced only when something visible changes:
+The state is an immutable object, replaced only when something visible changes.
+`SlideDeckState` is a union on `validity` and `phase` (S038), so checking either
+narrows the fields that are fixed with it:
 
-- `slides`: the frozen declarations
-- `current` and `currentSlide`: the shown slide, or `null`
-- `position` (one-based, or `0`) and `count`
-- `validity`: `valid`, `empty` (no slides), `invalid-current` (an unknown
-  `current`, which Slides never replaces) or `invalid-slides` (bad
-  declarations)
-- `diagnostics`: messages explaining an invalid state
-- `canNext` and `canPrevious`: available moves, combining the ends of the
-  list, `loop` and the `canNext`/`canPrevious` options
-- `phase`: `idle` or `moving`
-- `leaving`: the outgoing slide while `moving`, otherwise `null`
-- `direction`: `next` or `previous` while `moving`, otherwise `null`
+| Field                    | `valid`                 | `invalid-current`         | `empty` | `invalid-slides`    |
+| ------------------------ | ----------------------- | ------------------------- | ------- | ------------------- |
+| `slides`                 | the frozen declarations | the frozen declarations   | none    | none                |
+| `current`                | the shown slide's ID    | the unknown ID, or `null` | `null`  | as given, or `null` |
+| `currentSlide`           | the shown slide         | `null`                    | `null`  | `null`              |
+| `position`               | one-based               | `0`                       | `0`     | `0`                 |
+| `count`                  | number of slides        | number of slides          | `0`     | `0`                 |
+| `canNext`, `canPrevious` | available moves         | `false`                   | `false` | `false`             |
+| `phase`                  | `idle` or `moving`      | `idle`                    | `idle`  | `idle`              |
+| `diagnostics`            | none                    | why it is invalid         | none    | why it is invalid   |
+
+- `leaving` (the outgoing slide) and `direction` (`next` or `previous`) are set
+  while `phase` is `moving`, and `null` while it is `idle`.
+- `canNext` and `canPrevious` combine the ends of the list, `loop` and the
+  `canNext`/`canPrevious` options.
+- Slides never replaces an unknown `current`.
+- The package exports each state: `SlideDeckIdleState` and
+  `SlideDeckMovingState` (together `SlideDeckValidState`),
+  `SlideDeckInvalidCurrentState`, `SlideDeckEmptyState` and
+  `SlideDeckInvalidSlidesState`.
 
 Without a `current` option, the first slide is shown.
 

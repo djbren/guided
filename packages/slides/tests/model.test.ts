@@ -137,7 +137,10 @@ function arrive(model: Model, id: string, travel?: SlideDeckDirection): void {
   model.current = id;
 }
 
-function expected(model: Model): Partial<SlideDeckState> {
+/** The fields to compare, typed loosely so the model shares none of the union's rules. */
+function expected(
+  model: Model,
+): Partial<Record<keyof SlideDeckState, unknown>> {
   const slides = list(model);
   const from = at(model);
   const validity =

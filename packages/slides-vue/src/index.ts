@@ -10,6 +10,11 @@ export { default as SlideControls } from "./SlideControls.vue";
 export type { SlideDeckEmptyScope, SlideScope } from "./types.js";
 export type {
   SlideDeckDirection,
+  SlideDeckEmptyState,
+  SlideDeckIdleState,
+  SlideDeckInvalidCurrentState,
+  SlideDeckInvalidSlidesState,
+  SlideDeckMovingState,
   SlideDeckOptions,
   SlideDeckAttributes,
   SlideDeckPhase,
@@ -19,4 +24,5 @@ export type {
   SlideDeckState,
   SlideDeckStore,
   SlideDeckValidity,
+  SlideDeckValidState,
 } from "@guided-ui/slides";

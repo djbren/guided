@@ -14,31 +14,89 @@ export type SlideDeckRequest =
   | { readonly type: "previous" }
   | { readonly type: "go"; readonly id: string };
 
-/** `invalid-current` keeps an unknown current; `invalid-slides` exposes no partial list. */
-export type SlideDeckValidity =
-  "valid" | "empty" | "invalid-current" | "invalid-slides";
-export type SlideDeckPhase = "idle" | "moving";
-export type SlideDeckDirection = "next" | "previous";
-
-/** Immutable view of a Slides, replaced only when something visible changes. */
-export interface SlideDeckState {
+/** Fields every state shares. */
+interface SlideDeckStateBase {
   readonly slides: readonly Slide[];
-  readonly current: string | null;
-  readonly currentSlide: Slide | null;
-  /** One-based position of the current slide, or 0. */
-  readonly position: number;
-  readonly count: number;
-  readonly validity: SlideDeckValidity;
   /** Messages explaining an invalid state. */
   readonly diagnostics: readonly string[];
+}
+
+/** A declared slide is shown. */
+interface SlideDeckShownState extends SlideDeckStateBase {
+  readonly validity: "valid";
+  readonly current: string;
+  readonly currentSlide: Slide;
+  /** One-based position of the current slide. */
+  readonly position: number;
+  readonly count: number;
   readonly canNext: boolean;
   readonly canPrevious: boolean;
-  readonly phase: SlideDeckPhase;
-  /** The outgoing slide while moving. */
-  readonly leaving: string | null;
-  /** The direction of travel while moving. */
-  readonly direction: SlideDeckDirection | null;
 }
+
+/** A slide is shown and no transition is running. */
+export interface SlideDeckIdleState extends SlideDeckShownState {
+  readonly phase: "idle";
+  readonly leaving: null;
+  readonly direction: null;
+}
+
+/** A transition to the current slide is running. */
+export interface SlideDeckMovingState extends SlideDeckShownState {
+  readonly phase: "moving";
+  /** The outgoing slide. */
+  readonly leaving: string;
+  /** The direction of travel. */
+  readonly direction: "next" | "previous";
+}
+
+export type SlideDeckValidState = SlideDeckIdleState | SlideDeckMovingState;
+
+/** No slide is shown, so there is nothing to move from. */
+interface SlideDeckUnshownState extends SlideDeckStateBase {
+  readonly currentSlide: null;
+  readonly position: 0;
+  readonly canNext: false;
+  readonly canPrevious: false;
+  readonly phase: "idle";
+  readonly leaving: null;
+  readonly direction: null;
+}
+
+/** The current slide is not declared; it is kept, never replaced. */
+export interface SlideDeckInvalidCurrentState extends SlideDeckUnshownState {
+  readonly validity: "invalid-current";
+  readonly current: string | null;
+  readonly count: number;
+}
+
+/** There are no slides and no current one. */
+export interface SlideDeckEmptyState extends SlideDeckUnshownState {
+  readonly validity: "empty";
+  readonly current: null;
+  readonly count: 0;
+}
+
+/** The declarations are invalid; no partial list is exposed. */
+export interface SlideDeckInvalidSlidesState extends SlideDeckUnshownState {
+  readonly validity: "invalid-slides";
+  readonly current: string | null;
+  readonly count: 0;
+}
+
+/**
+ * Immutable view of a deck, replaced only when something visible changes.
+ * Checking `validity` or `phase` narrows the fields that are fixed with it.
+ */
+export type SlideDeckState =
+  | SlideDeckValidState
+  | SlideDeckInvalidCurrentState
+  | SlideDeckEmptyState
+  | SlideDeckInvalidSlidesState;
+
+/** `invalid-current` keeps an unknown current; `invalid-slides` exposes no partial list. */
+export type SlideDeckValidity = SlideDeckState["validity"];
+export type SlideDeckPhase = SlideDeckState["phase"];
+export type SlideDeckDirection = SlideDeckMovingState["direction"];
 
 export interface SlideDeckOptions {
   readonly slides: readonly Slide[];

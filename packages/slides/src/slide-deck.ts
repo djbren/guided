@@ -6,8 +6,24 @@ import type {
   SlideDeckRequest,
   Slide,
   SlideDeckState,
-  SlideDeckValidity,
 } from "./types.js";
+
+/** The running transition; both parts exist exactly while moving. */
+interface Transition {
+  readonly leaving: string;
+  readonly direction: SlideDeckDirection;
+}
+
+/** What every state without a shown slide reports. */
+const unshown = {
+  currentSlide: null,
+  position: 0,
+  canNext: false,
+  canPrevious: false,
+  phase: "idle",
+  leaving: null,
+  direction: null,
+} as const;
 
 const reserved = new Set(["slide", "empty", "default"]);
 
@@ -72,8 +88,7 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
   let loop = options.loop ?? false;
   let allowNext = options.canNext ?? true;
   let allowPrevious = options.canPrevious ?? true;
-  let leaving: string | null = null;
-  let direction: SlideDeckDirection | null = null;
+  let transition: Transition | null = null;
   let disposed = false;
   const listeners = new Set<() => void>();
 
@@ -81,12 +96,6 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
     return current === null
       ? -1
       : declared.slides.findIndex((slide) => slide.id === current);
-  }
-
-  function validity(): SlideDeckValidity {
-    if (declared.diagnostics.length) return "invalid-slides";
-    if (declared.slides.length === 0 && current === null) return "empty";
-    return index() === -1 ? "invalid-current" : "valid";
   }
 
   /** The neighbour in a direction, honouring loop, or undefined. */
@@ -101,28 +110,59 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
   }
 
   function view(): SlideDeckState {
-    const kind = validity();
+    const slides = Object.freeze([...declared.slides]);
+    const count = slides.length;
+    if (declared.diagnostics.length)
+      return Object.freeze({
+        ...unshown,
+        validity: "invalid-slides",
+        slides,
+        current,
+        count: 0,
+        diagnostics: Object.freeze([...declared.diagnostics]),
+      });
     const at = index();
-    const diagnostics =
-      kind === "invalid-current"
-        ? [
-            `The current slide ${JSON.stringify(current)} is not declared; choose a declared ID${declared.slides.length ? "" : " or null"}.`,
-          ]
-        : declared.diagnostics;
-    return Object.freeze({
-      slides: Object.freeze([...declared.slides]),
-      current,
-      currentSlide: declared.slides[at] ?? null,
+    const currentSlide = slides[at];
+    if (currentSlide === undefined) {
+      if (current === null && count === 0)
+        return Object.freeze({
+          ...unshown,
+          validity: "empty",
+          slides,
+          current,
+          count,
+          diagnostics: Object.freeze([]),
+        });
+      return Object.freeze({
+        ...unshown,
+        validity: "invalid-current",
+        slides,
+        current,
+        count,
+        diagnostics: Object.freeze([
+          `The current slide ${JSON.stringify(current)} is not declared; choose a declared ID${count ? "" : " or null"}.`,
+        ]),
+      });
+    }
+    const shown = {
+      validity: "valid",
+      slides,
+      current: currentSlide.id,
+      currentSlide,
       position: at + 1,
-      count: declared.slides.length,
-      validity: kind,
-      diagnostics: Object.freeze([...diagnostics]),
+      count,
+      diagnostics: Object.freeze([]),
       canNext: allowNext && neighbour(1) !== undefined,
       canPrevious: allowPrevious && neighbour(-1) !== undefined,
-      phase: leaving === null ? "idle" : "moving",
-      leaving,
-      direction,
-    });
+    } as const;
+    return transition === null
+      ? Object.freeze({
+          ...shown,
+          phase: "idle",
+          leaving: null,
+          direction: null,
+        })
+      : Object.freeze({ ...shown, phase: "moving", ...transition });
   }
 
   let state = view();
@@ -170,8 +210,10 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
     if (!declared.slides.some((slide) => slide.id === id)) return false;
     const from = index();
     // From an invalid current there is nothing to transition from.
-    leaving = from === -1 ? null : current;
-    direction = from === -1 ? null : (travel ?? towards(id, from));
+    transition =
+      from === -1 || current === null
+        ? null
+        : { leaving: current, direction: travel ?? towards(id, from) };
     current = id;
     commit();
     return true;
@@ -185,8 +227,7 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
 
   function settle(): void {
     if (disposed) return;
-    leaving = null;
-    direction = null;
+    transition = null;
     commit();
   }
 
@@ -197,8 +238,7 @@ export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
     if (changes.loop !== undefined) loop = changes.loop;
     if (changes.canNext !== undefined) allowNext = changes.canNext;
     if (changes.canPrevious !== undefined) allowPrevious = changes.canPrevious;
-    leaving = null;
-    direction = null;
+    transition = null;
     commit();
   }
 
