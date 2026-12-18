@@ -24,5 +24,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1"
   }
 }

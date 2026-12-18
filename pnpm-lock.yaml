@@ -292,7 +292,11 @@ importers:
         specifier: 3.5.46
         version: 3.5.46(typescript@6.0.3)
 
-  packages/slides: {}
+  packages/slides:
+    devDependencies:
+      fast-check:
+        specifier: 5.0.1
+        version: 5.0.1
 
   packages/slides-vue:
     dependencies:
