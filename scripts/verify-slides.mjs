@@ -229,7 +229,7 @@ void createSlideDeck;`,
   );
   if (!styles[0] || styles[0] !== styles[1])
     throw new Error("The two packages' style.css differ.");
-  for (const pkg of ["@brendenchu/slides", "@brendenchu/slides-vue"]) {
+  for (const pkg of ["@guided-ui/slides", "@guided-ui/slides-vue"]) {
     const script = await readFile(
       join(temp, "node_modules", pkg, "dist/index.js"),
       "utf8",

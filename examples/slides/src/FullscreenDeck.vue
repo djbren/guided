@@ -4,7 +4,7 @@
  * demo CSS only (fullscreen.css); Slides itself fixes no size.
  */
 import { onMounted, ref } from "vue";
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
 
 const slides = [
   { id: "title", label: "Title" },

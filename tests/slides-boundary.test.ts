@@ -36,8 +36,8 @@ it("keeps the core free of every import outside itself", async () => {
 });
 
 it("lets the Vue package reach the core only through its package name", async () => {
-  const allowed = new Set(["@brendenchu/slides", "vue"]);
+  const allowed = new Set(["@guided-ui/slides", "vue"]);
   const found = await imports("slides-vue");
   expect(found.filter((target) => !allowed.has(target))).toEqual([]);
-  expect(found).toContain("@brendenchu/slides");
+  expect(found).toContain("@guided-ui/slides");
 });

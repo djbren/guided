@@ -11,19 +11,19 @@ export default defineConfig({
     // Tests run against the packages' source, so they need no build.
     alias: [
       {
-        find: /^@brendenchu\/slides-vue$/,
+        find: /^@guided-ui\/slides-vue$/,
         replacement: source("slides-vue/src/index.ts"),
       },
       {
-        find: /^@brendenchu\/slides$/,
+        find: /^@guided-ui\/slides$/,
         replacement: source("slides/src/index.ts"),
       },
       {
-        find: /^@brendenchu\/flow-vue$/,
+        find: /^@guided-ui\/flow-vue$/,
         replacement: source("flow-vue/src/index.ts"),
       },
       {
-        find: /^@brendenchu\/flow$/,
+        find: /^@guided-ui\/flow$/,
         replacement: source("flow/src/index.ts"),
       },
     ],

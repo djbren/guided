@@ -1,6 +1,6 @@
 /** What <SlideDeck> shares with the controls placed inside it. */
 import type { InjectionKey, Ref } from "vue";
-import type { SlideDeckRequest, SlideDeckState } from "@brendenchu/slides";
+import type { SlideDeckRequest, SlideDeckState } from "@guided-ui/slides";
 
 export interface SlideDeckContext {
   readonly state: Readonly<Ref<SlideDeckState>>;

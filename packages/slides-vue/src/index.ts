@@ -1,5 +1,5 @@
 /**
- * Slides' Vue components (`@brendenchu/slides-vue`).
+ * Slides' Vue components (`@guided-ui/slides-vue`).
  *
  * The core's types are re-exported by name so Vue users install only this
  * package. A wildcard would be bundled into `export *`, advertising core
@@ -19,4 +19,4 @@ export type {
   SlideDeckState,
   SlideDeckStore,
   SlideDeckValidity,
-} from "@brendenchu/slides";
+} from "@guided-ui/slides";

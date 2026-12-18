@@ -2,12 +2,12 @@
 
 Packages for building guided, step-by-step interfaces.
 
-| Package                                         | What it does                                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`@brendenchu/slides`](packages/slides)         | A framework-neutral core for showing slides one at a time, in order, with transitions |
-| [`@brendenchu/slides-vue`](packages/slides-vue) | `<SlideDeck>` and `<SlideControls>` for Vue                                           |
-| [`@brendenchu/flow`](packages/flow)             | A framework-neutral engine for conditional, step-by-step journeys                     |
-| [`@brendenchu/flow-vue`](packages/flow-vue)     | `useFlow` for Vue                                                                     |
+| Package                                        | What it does                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`@guided-ui/slides`](packages/slides)         | A framework-neutral core for showing slides one at a time, in order, with transitions |
+| [`@guided-ui/slides-vue`](packages/slides-vue) | `<SlideDeck>` and `<SlideControls>` for Vue                                           |
+| [`@guided-ui/flow`](packages/flow)             | A framework-neutral engine for conditional, step-by-step journeys                     |
+| [`@guided-ui/flow-vue`](packages/flow-vue)     | `useFlow` for Vue                                                                     |
 
 Slides and Flow do not depend on each other. Flow can drive Slides through
 its props and events, as the intake example shows.

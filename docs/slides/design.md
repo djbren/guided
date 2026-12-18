@@ -16,9 +16,9 @@ recorded in [decisions.md](decisions.md).
 
 ## Packages
 
-- `@brendenchu/slides` (`packages/slides`): the framework-neutral core and
+- `@guided-ui/slides` (`packages/slides`): the framework-neutral core and
   `style.css`. It imports nothing outside itself (S019, S020).
-- `@brendenchu/slides-vue` (`packages/slides-vue`): the `<SlideDeck>` and
+- `@guided-ui/slides-vue` (`packages/slides-vue`): the `<SlideDeck>` and
   `<SlideControls>` components. It depends on exactly the same core version,
   re-exports the core's types and `style.css`, and has Vue 3.5 as a peer.
 - JavaScript never imports or injects CSS (S020). Vue is the only framework

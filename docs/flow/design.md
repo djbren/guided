@@ -108,9 +108,9 @@ It is disposed with its Vue effect scope.
 
 ## Packages and status
 
-- Two packages in one repository (F017): the engine `@brendenchu/flow`
+- Two packages in one repository (F017): the engine `@guided-ui/flow`
   (`createFlow` and the types), which imports nothing, and the Vue adapter
-  `@brendenchu/flow-vue` (`useFlow`), which depends on the same engine
+  `@guided-ui/flow-vue` (`useFlow`), which depends on the same engine
   version and re-exports its types. No CSS.
 - Vue is the only framework in the first version. React and Svelte adapters
   are planned as further packages, built when needed (F018).

@@ -1,5 +1,5 @@
 {
-  "name": "@brendenchu/flow-vue",
+  "name": "@guided-ui/flow-vue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@brendenchu/flow": "workspace:*"
+    "@guided-ui/flow": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.46"

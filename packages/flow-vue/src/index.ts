@@ -1,5 +1,5 @@
 /**
- * Flow's Vue adapter (`@brendenchu/flow-vue`). It re-exports the engine's
+ * Flow's Vue adapter (`@guided-ui/flow-vue`). It re-exports the engine's
  * types so Vue users install only this package.
  */
 export { useFlow } from "./useFlow.js";
@@ -9,4 +9,4 @@ export type {
   UseFlowStep,
   UseFlowStepView,
 } from "./useFlow.js";
-export type * from "@brendenchu/flow";
+export type * from "@guided-ui/flow";

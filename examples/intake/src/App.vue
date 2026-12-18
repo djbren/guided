@@ -4,8 +4,8 @@
  * each step as a slide. Wired as both READMEs describe.
  */
 import { reactive, watch } from "vue";
-import { useFlow } from "@brendenchu/flow-vue";
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
+import { useFlow } from "@guided-ui/flow-vue";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
 
 const key = "intake-demo:intake:v1";
 const blank = () => ({ name: "", role: "", days: [] as string[] });

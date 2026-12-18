@@ -12,11 +12,11 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@brendenchu\/flow-vue$/,
+        find: /^@guided-ui\/flow-vue$/,
         replacement: source("flow-vue/src/index.ts"),
       },
       {
-        find: /^@brendenchu\/flow$/,
+        find: /^@guided-ui\/flow$/,
         replacement: source("flow/src/index.ts"),
       },
     ],

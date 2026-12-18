@@ -9,7 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@brendenchu/flow-vue": "workspace:*",
+    "@guided-ui/flow-vue": "workspace:*",
     "vue": "3.5.46"
   }
 }

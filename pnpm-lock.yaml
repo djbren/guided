@@ -248,7 +248,7 @@ importers:
 
   examples/flow:
     dependencies:
-      '@brendenchu/flow-vue':
+      '@guided-ui/flow-vue':
         specifier: workspace:*
         version: link:../../packages/flow-vue
       vue:
@@ -257,10 +257,10 @@ importers:
 
   examples/intake:
     dependencies:
-      '@brendenchu/flow-vue':
+      '@guided-ui/flow-vue':
         specifier: workspace:*
         version: link:../../packages/flow-vue
-      '@brendenchu/slides-vue':
+      '@guided-ui/slides-vue':
         specifier: workspace:*
         version: link:../../packages/slides-vue
       vue:
@@ -269,7 +269,7 @@ importers:
 
   examples/slides:
     dependencies:
-      '@brendenchu/slides-vue':
+      '@guided-ui/slides-vue':
         specifier: workspace:*
         version: link:../../packages/slides-vue
       vue:
@@ -280,7 +280,7 @@ importers:
 
   packages/flow-vue:
     dependencies:
-      '@brendenchu/flow':
+      '@guided-ui/flow':
         specifier: workspace:*
         version: link:../flow
     devDependencies:
@@ -292,7 +292,7 @@ importers:
 
   packages/slides-vue:
     dependencies:
-      '@brendenchu/slides':
+      '@guided-ui/slides':
         specifier: workspace:*
         version: link:../slides
     devDependencies:

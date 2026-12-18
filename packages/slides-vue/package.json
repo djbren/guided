@@ -1,5 +1,5 @@
 {
-  "name": "@brendenchu/slides-vue",
+  "name": "@guided-ui/slides-vue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,7 +26,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@brendenchu/slides": "workspace:*"
+    "@guided-ui/slides": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.46"

@@ -4,9 +4,9 @@
  * them. Parameters: transition, loop, bound.
  */
 import { createApp, defineComponent, h, ref } from "vue";
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
-import type { Slide } from "@brendenchu/slides-vue";
-import "@brendenchu/slides-vue/style.css";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
+import type { Slide } from "@guided-ui/slides-vue";
+import "@guided-ui/slides-vue/style.css";
 
 const params = new URLSearchParams(location.search);
 const slides: Slide[] = [

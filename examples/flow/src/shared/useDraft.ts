@@ -4,7 +4,7 @@
  * that cannot be used is reported, never silently reset.
  */
 import { ref, watch } from "vue";
-import type { FlowIncompatibility, UseFlowReturn } from "@brendenchu/flow-vue";
+import type { FlowIncompatibility, UseFlowReturn } from "@guided-ui/flow-vue";
 
 export interface DraftOptions<A extends object> {
   readonly key: string;

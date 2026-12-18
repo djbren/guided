@@ -28,7 +28,7 @@ Flow is not published yet; these examples show the intended use.
 ```vue
 <script setup lang="ts">
 import { reactive } from "vue";
-import { useFlow } from "@brendenchu/flow-vue";
+import { useFlow } from "@guided-ui/flow-vue";
 
 const answers = reactive({ type: "", details: "" });
 const flow = useFlow({
@@ -62,7 +62,7 @@ disposed with its component.
 ### Without a framework
 
 ```ts
-import { createFlow } from "@brendenchu/flow";
+import { createFlow } from "@guided-ui/flow";
 
 const flow = createFlow({ id: "intake", revision: "1", steps });
 const unsubscribe = flow.subscribe(() => render(flow.getState()));
@@ -147,9 +147,9 @@ Neither package depends on the other.
 
 ## Packages
 
-- `@brendenchu/flow` (`packages/flow`): the framework-neutral engine. It
+- `@guided-ui/flow` (`packages/flow`): the framework-neutral engine. It
   has no dependencies and imports no framework.
-- `@brendenchu/flow-vue` (`packages/flow-vue`): the Vue adapter. It includes the
+- `@guided-ui/flow-vue` (`packages/flow-vue`): the Vue adapter. It includes the
   engine and re-exports its types; Vue 3.5 is a peer dependency.
 
 ## Demos

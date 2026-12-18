@@ -1,7 +1,7 @@
 /** Runs a Flow action and turns its outcome into focus and feedback. */
 import { nextTick, ref, shallowRef } from "vue";
 import type { Ref } from "vue";
-import type { FlowMoveOutcome, FlowNextOutcome } from "@brendenchu/flow-vue";
+import type { FlowMoveOutcome, FlowNextOutcome } from "@guided-ui/flow-vue";
 import { message } from "./useDraft";
 
 type Outcome = FlowNextOutcome | FlowMoveOutcome;

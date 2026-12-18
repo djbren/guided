@@ -4,10 +4,10 @@
     // Type checks, tests and the demos read the packages' source, so they need
     // no build.
     "paths": {
-      "@brendenchu/slides": ["./packages/slides/src/index.ts"],
-      "@brendenchu/slides-vue": ["./packages/slides-vue/src/index.ts"],
-      "@brendenchu/flow": ["./packages/flow/src/index.ts"],
-      "@brendenchu/flow-vue": ["./packages/flow-vue/src/index.ts"]
+      "@guided-ui/slides": ["./packages/slides/src/index.ts"],
+      "@guided-ui/slides-vue": ["./packages/slides-vue/src/index.ts"],
+      "@guided-ui/flow": ["./packages/flow/src/index.ts"],
+      "@guided-ui/flow-vue": ["./packages/flow-vue/src/index.ts"]
     }
   },
   "include": [

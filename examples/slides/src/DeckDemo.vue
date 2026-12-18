@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
 
 const slides = [
   { id: "intro", label: "Introduction" },

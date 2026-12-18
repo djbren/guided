@@ -26,8 +26,8 @@ Slides is not published yet; these examples show the intended use.
 
 ```vue
 <script setup lang="ts">
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
-import "@brendenchu/slides-vue/style.css";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
+import "@guided-ui/slides-vue/style.css";
 
 const slides = [
   { id: "harbour", label: "Harbour at dawn" },
@@ -94,9 +94,9 @@ A step engine such as Flow can own the position. Pass its current step as
 
 ## Packages
 
-- `@brendenchu/slides` (`packages/slides`): the framework-neutral core and its
+- `@guided-ui/slides` (`packages/slides`): the framework-neutral core and its
   stylesheet. It imports no framework.
-- `@brendenchu/slides-vue` (`packages/slides-vue`): the Vue components. It includes
+- `@guided-ui/slides-vue` (`packages/slides-vue`): the Vue components. It includes
   the core and re-exports its types; Vue 3.5 is a peer dependency.
 
 ## Requirements

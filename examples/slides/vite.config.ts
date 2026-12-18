@@ -12,15 +12,15 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@brendenchu\/slides-vue\/style\.css$/,
+        find: /^@guided-ui\/slides-vue\/style\.css$/,
         replacement: source("slides/style.css"),
       },
       {
-        find: /^@brendenchu\/slides-vue$/,
+        find: /^@guided-ui\/slides-vue$/,
         replacement: source("slides-vue/src/index.ts"),
       },
       {
-        find: /^@brendenchu\/slides$/,
+        find: /^@guided-ui\/slides$/,
         replacement: source("slides/src/index.ts"),
       },
     ],

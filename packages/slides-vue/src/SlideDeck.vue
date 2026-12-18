@@ -19,8 +19,8 @@ import {
   settleAfterMotion,
   slideAttributes,
   slidePhase,
-} from "@brendenchu/slides";
-import type { SlideDeckRequest, Slide } from "@brendenchu/slides";
+} from "@guided-ui/slides";
+import type { SlideDeckRequest, Slide } from "@guided-ui/slides";
 import { slideDeckContext } from "./context.js";
 
 const props = withDefaults(

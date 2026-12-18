@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
-import { useFlow } from "@brendenchu/flow-vue";
+import { useFlow } from "@guided-ui/flow-vue";
 import { useDraft } from "../shared/useDraft";
 import { useDemoSave } from "../shared/useDemoSave";
 import { useActions } from "../shared/useActions";

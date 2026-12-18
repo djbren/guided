@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SlideDeck, SlideControls } from "@brendenchu/slides-vue";
+import { SlideDeck, SlideControls } from "@guided-ui/slides-vue";
 
 /** Fictional scenes, drawn inline so the demo ships no images. */
 const scenes = [

@@ -36,5 +36,5 @@ it("keeps the engine free of every import outside itself", async () => {
 });
 
 it("lets the Vue adapter reach the engine only through its package name", async () => {
-  expect(await imports("flow-vue")).toEqual(["@brendenchu/flow", "vue"]);
+  expect(await imports("flow-vue")).toEqual(["@guided-ui/flow", "vue"]);
 });
