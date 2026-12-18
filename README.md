@@ -1,6 +1,6 @@
 # Guided
 
-Packages for building guided, step-by-step interfaces.
+Headless building blocks for step-by-step interfaces.
 
 | Package                                        | What it does                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
