@@ -293,7 +293,18 @@ export function createFlow(options: FlowOptions): Flow {
     const after = evaluate();
     if ("error" in after)
       return release({ status: "eligibility-error", ...after });
-    return advance(current, after.ids, new Set(model.completed).add(current));
+    const completed = new Set(model.completed).add(current);
+    if (after.ids.length === 0) {
+      commit({
+        current: null,
+        completed,
+        eligible: after.ids,
+        complete: false,
+        pending: null,
+      });
+      return { status: "no-applicable-steps" };
+    }
+    return advance(current, after.ids, completed);
   }
 
   function rank(id: string): number {

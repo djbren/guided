@@ -290,6 +290,29 @@ describe("next() and eligibility", () => {
     });
   });
 
+  it("becomes empty when nothing applies after the save", async () => {
+    const answers = { applies: true };
+    const flow = journey({
+      steps: [
+        { id: "a", eligible: () => answers.applies },
+        { id: "b", eligible: () => answers.applies },
+      ],
+      save: () => {
+        answers.applies = false;
+      },
+    });
+    expect(await flow.next()).toEqual({ status: "no-applicable-steps" });
+    expect(flow.getState()).toMatchObject({
+      status: "empty",
+      current: null,
+      completed: ["a"],
+      count: 0,
+    });
+    answers.applies = true;
+    expect(await flow.next()).toEqual({ status: "advanced" });
+    expect(flow.getState()).toMatchObject({ current: "b", completed: ["a"] });
+  });
+
   it("completes an empty journey whose eligible steps are all complete", async () => {
     const answers = { a: true, b: true };
     const flow = journey({

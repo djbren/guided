@@ -39,7 +39,9 @@ prototype; changes need an owner decision recorded in
   journey, once a step becomes eligible, it moves to the first eligible step
   that is not complete, without validation or saving, because no step is being
   left (F021). Completions after that step are cleared; if every eligible step
-  is complete, the journey completes (F027).
+  is complete, the journey completes (F027). If no step applies once the step
+  is saved, the journey becomes `empty` and returns `no-applicable-steps`; the
+  saved step keeps its completion (F028).
 - **`back()`** — moves to the previous eligible step. No validation or saving.
 - **`goTo(id)`** — moves to an earlier eligible step only. No validation or
   saving.

@@ -15,6 +15,8 @@ interface Host {
   readonly ids: readonly string[];
   readonly eligible: Map<string, boolean>;
   verdict: Verdict;
+  /** Eligibility a successful save switches to, as saved data can change it. */
+  afterSave: readonly boolean[] | null;
 }
 
 interface Real {
@@ -36,6 +38,7 @@ function start(ids: readonly string[], eligible: readonly boolean[]): Real {
     ids,
     eligible: new Map(ids.map((id, index) => [id, eligible[index] ?? true])),
     verdict: "valid",
+    afterSave: null,
   };
   const flow = createFlow({
     ...identity,
@@ -51,6 +54,10 @@ function start(ids: readonly string[], eligible: readonly boolean[]): Real {
     },
     save: () => {
       if (host.verdict === "save-throws") throw new Error("save");
+      host.afterSave?.forEach((on, at) => {
+        const id = host.ids[at];
+        if (id !== undefined) host.eligible.set(id, on);
+      });
     },
   });
   const real: Real = { host, flow, seen: [] };
@@ -117,13 +124,18 @@ async function step(
 }
 
 class Next implements fc.AsyncCommand<Model, Real> {
-  constructor(readonly verdict: Verdict) {}
+  constructor(
+    readonly verdict: Verdict,
+    readonly afterSave: readonly boolean[] | null = null,
+  ) {}
   check = () => true;
   async run(model: Model, real: Real): Promise<void> {
     real.host.verdict = this.verdict;
+    real.host.afterSave = this.afterSave;
     const left = real.flow.getState().current;
     const leftApplies = left !== null && applies(real.host, left);
     const { before, after, result } = await step(real, () => real.flow.next());
+    real.host.afterSave = null;
     const status = (result as { status: string }).status;
     if (model.disposed) {
       expect(status).toBe("disposed");
@@ -135,11 +147,15 @@ class Next implements fc.AsyncCommand<Model, Real> {
     }
     if (status === "advanced") expect(after.status).toBe("active");
     if (status === "completed") expect(after.status).toBe("complete");
+    if (status === "no-applicable-steps") expect(after.status).toBe("empty");
     // The step left behind is completed, unless it no longer applied.
     if ((status === "advanced" || status === "completed") && leftApplies)
       expect(after.completed).toContain(left);
   }
-  toString = () => `next(${this.verdict})`;
+  toString = () =>
+    this.afterSave === null
+      ? `next(${this.verdict})`
+      : `next(${this.verdict}, save sets ${JSON.stringify(this.afterSave)})`;
 }
 
 class Back implements fc.AsyncCommand<Model, Real> {
@@ -361,7 +377,14 @@ const verdicts = fc.constantFrom<Verdict>(
 const index = fc.nat({ max: 7 });
 const commands = fc.commands(
   [
-    verdicts.map((verdict) => new Next(verdict)),
+    fc
+      .tuple(
+        verdicts,
+        fc.option(fc.array(fc.boolean(), { minLength: 6, maxLength: 6 }), {
+          nil: null,
+        }),
+      )
+      .map(([verdict, afterSave]) => new Next(verdict, afterSave)),
     fc.constant(new Back()),
     index.map((at) => new GoTo(at)),
     fc.tuple(index, fc.boolean()).map(([at, on]) => new SetEligible(at, on)),
