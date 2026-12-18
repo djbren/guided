@@ -240,12 +240,19 @@ export function createFlow(options: FlowOptions): Flow {
     }
     const current = model.current;
     if (current === null) {
+      const target = before.ids.find((id) => !model.completed.has(id));
+      const complete = target === undefined;
+      const completed = complete
+        ? model.completed
+        : new Set([...model.completed].filter((id) => rank(id) < rank(target)));
       commit({
-        ...model,
-        current: before.ids[0] ?? null,
+        current: target ?? null,
+        completed,
         eligible: before.ids,
+        complete,
+        pending: null,
       });
-      return { status: "advanced" };
+      return { status: complete ? "completed" : "advanced" };
     }
     if (!before.ids.includes(current))
       return advance(current, before.ids, model.completed);

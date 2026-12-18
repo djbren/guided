@@ -37,7 +37,9 @@ prototype; changes need an owner decision recorded in
   `validate(stepId)`, then `save(stepId)`, then advances to the next eligible
   step. On the last eligible step it completes the journey. In an `empty`
   journey, once a step becomes eligible, it moves to the first eligible step
-  without validation or saving, because no step is being left (F021).
+  that is not complete, without validation or saving, because no step is being
+  left (F021). Completions after that step are cleared; if every eligible step
+  is complete, the journey completes (F027).
 - **`back()`** — moves to the previous eligible step. No validation or saving.
 - **`goTo(id)`** — moves to an earlier eligible step only. No validation or
   saving.

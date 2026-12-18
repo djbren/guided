@@ -269,4 +269,45 @@ describe("next() and eligibility", () => {
     expect(await flow.next()).toEqual({ status: "advanced" });
     expect(flow.getState()).toMatchObject({ status: "active", current: "a" });
   });
+
+  it("resumes an empty journey at the first incomplete eligible step", async () => {
+    const answers = { applies: true };
+    const flow = journey({
+      steps: [
+        { id: "a", eligible: () => answers.applies },
+        { id: "b", eligible: () => answers.applies },
+      ],
+    });
+    await flow.next();
+    answers.applies = false;
+    expect(await flow.next()).toEqual({ status: "no-applicable-steps" });
+    answers.applies = true;
+    expect(await flow.next()).toEqual({ status: "advanced" });
+    expect(flow.getState()).toMatchObject({
+      status: "active",
+      current: "b",
+      completed: ["a"],
+    });
+  });
+
+  it("completes an empty journey whose eligible steps are all complete", async () => {
+    const answers = { a: true, b: true };
+    const flow = journey({
+      steps: [
+        { id: "a", eligible: () => answers.a },
+        { id: "b", eligible: () => answers.b },
+      ],
+    });
+    await flow.next();
+    answers.a = false;
+    answers.b = false;
+    expect(await flow.next()).toEqual({ status: "no-applicable-steps" });
+    answers.a = true;
+    expect(await flow.next()).toEqual({ status: "completed" });
+    expect(flow.getState()).toMatchObject({
+      status: "complete",
+      current: null,
+      completed: ["a"],
+    });
+  });
 });
