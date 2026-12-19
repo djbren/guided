@@ -173,5 +173,5 @@ It is disposed with its Vue effect scope.
   version and re-exports its types. No CSS.
 - Vue is the only framework in the first version. React and Svelte adapters
   are planned as further packages, built when needed (F018).
-- Both packages can be published; nothing is released yet (G016).
-- Early development. No public release. Licence: MIT.
+- Both packages publish to npm with public access (G016).
+- Early development: minor versions may include breaking changes. Licence: MIT.

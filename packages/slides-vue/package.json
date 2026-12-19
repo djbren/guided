@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
-  "description": "A Vue component for showing slides in sequence, with transitions. Early development. No public release.",
+  "description": "A Vue component for showing slides in sequence, with transitions.",
   "keywords": [
     "vue",
     "slides",

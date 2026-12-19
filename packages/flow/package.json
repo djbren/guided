@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
-  "description": "A framework-neutral engine for conditional, step-by-step journeys. Early development. No public release.",
+  "description": "A framework-neutral engine for conditional, step-by-step journeys.",
   "keywords": [
     "flow",
     "steps",

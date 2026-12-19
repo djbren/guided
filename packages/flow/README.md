@@ -1,8 +1,43 @@
 # @guided-ui/flow
 
-Flow's framework-neutral engine for conditional, step-by-step journeys:
-`createFlow` and its types. It has no dependencies and imports no framework.
+A framework-neutral engine for conditional, step-by-step journeys: which steps
+apply, when the user may move forward, and when the journey is complete. It
+renders nothing, has no dependencies and imports no framework.
 
-Early development. No public release. Licence: MIT.
+For Vue, install
+[`@guided-ui/flow-vue`](https://www.npmjs.com/package/@guided-ui/flow-vue)
+instead; it includes this package.
 
-For Vue, install `@guided-ui/flow-vue` instead; it includes this package.
+## Install
+
+```sh
+npm install @guided-ui/flow
+```
+
+## Example
+
+```ts
+import { createFlow } from "@guided-ui/flow";
+
+const answers = { type: "Logo" };
+
+const flow = createFlow({
+  id: "intake",
+  revision: "1",
+  steps: [
+    { id: "type" },
+    { id: "details", eligible: () => answers.type === "Website" },
+    { id: "review" },
+  ],
+});
+
+const outcome = await flow.next();
+console.log(outcome.status); // "advanced"
+console.log(flow.getState().current); // "review": "details" does not apply
+```
+
+## Documentation
+
+[Usage](../../docs/flow/README.md) · [Design](../../docs/flow/design.md)
+
+Early development: minor versions may include breaking changes. Licence: MIT.

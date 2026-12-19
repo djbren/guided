@@ -3,7 +3,7 @@
 **Flow — a framework-neutral engine for
 conditional, step-by-step journeys, with a Vue adapter.**
 
-Early development. No public release. Licence: MIT, see [LICENSE](../../LICENSE).
+Early development: minor versions may include breaking changes. Licence: MIT, see [LICENSE](../../LICENSE).
 
 Works with Slides.
 
@@ -20,8 +20,6 @@ behaviour is specified in [design.md](design.md) and the decisions
 behind it are in [decisions.md](decisions.md).
 
 ## Usage
-
-Flow is not published yet; these examples show the intended use.
 
 ### In Vue
 

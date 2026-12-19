@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
-  "description": "Flow's Vue adapter: conditional, step-by-step journeys in Vue. Early development. No public release.",
+  "description": "Flow's Vue adapter: conditional, step-by-step journeys in Vue.",
   "keywords": [
     "vue",
     "flow",

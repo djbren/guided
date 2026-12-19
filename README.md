@@ -12,7 +12,7 @@ Headless building blocks for step-by-step interfaces.
 Slides and Flow do not depend on each other. Flow can drive Slides through
 its props and events, as the intake example shows.
 
-Early development. No public release. Licence: MIT, see [LICENSE](LICENSE).
+Early development: minor versions may include breaking changes. Licence: MIT, see [LICENSE](LICENSE).
 
 ## Documentation
 

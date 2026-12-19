@@ -253,4 +253,4 @@ test, and Playwright in Chromium and a mobile profile (S014).
 
 ## Status
 
-Early development. No public release. Licence: MIT.
+Early development: minor versions may include breaking changes. Licence: MIT.

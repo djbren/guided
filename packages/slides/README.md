@@ -1,8 +1,42 @@
 # @guided-ui/slides
 
-Slides' framework-neutral core for showing slides in sequence, with
-transitions, and its stylesheet. It imports no framework.
+A framework-neutral core for showing slides in sequence, with transitions, and
+an optional stylesheet. It has no dependencies and imports no framework.
 
-Early development. No public release. Licence: MIT.
+For Vue, install
+[`@guided-ui/slides-vue`](https://www.npmjs.com/package/@guided-ui/slides-vue)
+instead; it includes this package.
 
-For Vue, install `@guided-ui/slides-vue` instead; it includes this package.
+## Install
+
+```sh
+npm install @guided-ui/slides
+```
+
+## Example
+
+```ts
+import { announcement, createSlideDeck } from "@guided-ui/slides";
+
+const deck = createSlideDeck({
+  slides: [
+    { id: "harbour", label: "Harbour at dawn" },
+    { id: "meadow", label: "Meadow in summer" },
+  ],
+});
+
+deck.subscribe(() => {
+  console.log(announcement(deck.getState()));
+});
+
+deck.next(); // "Slide 2 of 2: Meadow in summer"
+```
+
+The core renders nothing. It also exports helpers for what an adapter needs:
+accessibility attributes, keys and swipes, and waiting for a transition to end.
+
+## Documentation
+
+[Usage](../../docs/slides/README.md) · [Design](../../docs/slides/design.md)
+
+Early development: minor versions may include breaking changes. Licence: MIT.

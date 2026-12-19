@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
-  "description": "Slides' framework-neutral core for showing slides in sequence, with transitions. Early development. No public release.",
+  "description": "Slides' framework-neutral core for showing slides in sequence, with transitions.",
   "keywords": [
     "slides",
     "slide-deck",

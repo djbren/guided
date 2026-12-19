@@ -1,7 +1,44 @@
 # @guided-ui/slides-vue
 
-Slides' Vue components for showing slides in sequence, with transitions. It
-depends on the core, `@guided-ui/slides`, and re-exports its types, so Vue
-users install only this package. Vue 3.5.2 or later is a peer dependency.
+Vue components for showing slides in sequence, with transitions, keyboard and
+swipe navigation, and the carousel accessibility pattern. A slide can be
+anything a Vue slot can render.
 
-Early development. No public release. Licence: MIT.
+## Install
+
+```sh
+npm install @guided-ui/slides-vue
+```
+
+Requires Vue 3.5.2 or later.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
+import "@guided-ui/slides-vue/style.css";
+
+const slides = [
+  { id: "harbour", label: "Harbour at dawn" },
+  { id: "meadow", label: "Meadow in summer" },
+];
+</script>
+
+<template>
+  <SlideDeck :slides="slides" label="Landscapes" transition="slide">
+    <template #slide="{ slide }">
+      <img :src="`/images/${slide.id}.jpg`" :alt="slide.label" />
+    </template>
+    <SlideControls />
+  </SlideDeck>
+</template>
+```
+
+The stylesheet is optional.
+
+## Documentation
+
+[Usage](../../docs/slides/README.md) · [Design](../../docs/slides/design.md)
+
+Early development: minor versions may include breaking changes. Licence: MIT.
