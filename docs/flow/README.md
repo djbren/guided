@@ -150,7 +150,7 @@ Neither package depends on the other.
 - `@guided-ui/flow` (`packages/flow`): the framework-neutral engine. It
   has no dependencies and imports no framework.
 - `@guided-ui/flow-vue` (`packages/flow-vue`): the Vue adapter. It includes the
-  engine and re-exports its types; Vue 3.5 is a peer dependency.
+  engine and re-exports its types; Vue 3.5.2 or later is a peer dependency.
 
 ## Demos
 

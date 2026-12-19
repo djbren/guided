@@ -20,7 +20,7 @@ recorded in [decisions.md](decisions.md).
   `style.css`. It imports nothing outside itself (S019, S020).
 - `@guided-ui/slides-vue` (`packages/slides-vue`): the `<SlideDeck>` and
   `<SlideControls>` components. It depends on exactly the same core version,
-  re-exports the core's types and `style.css`, and has Vue 3.5 as a peer.
+  re-exports the core's types and `style.css`, and has Vue 3.5.2 or later as a peer.
 - JavaScript never imports or injects CSS (S020). Vue is the only framework
   in the first version (S023).
 

@@ -97,11 +97,11 @@ A step engine such as Flow can own the position. Pass its current step as
 - `@guided-ui/slides` (`packages/slides`): the framework-neutral core and its
   stylesheet. It imports no framework.
 - `@guided-ui/slides-vue` (`packages/slides-vue`): the Vue components. It includes
-  the core and re-exports its types; Vue 3.5 is a peer dependency.
+  the core and re-exports its types; Vue 3.5.2 or later is a peer dependency.
 
 ## Requirements
 
-Node.js 26.15.0 and pnpm 12.29.0, pinned in `mise.toml`. Vue 3.5 is a peer
+Node.js 26.15.0 and pnpm 12.29.0, pinned in `mise.toml`. Vue 3.5.2 or later is a peer
 dependency.
 
 ## Run the checks

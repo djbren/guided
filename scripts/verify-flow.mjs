@@ -6,7 +6,8 @@ import { execFileSync } from "node:child_process";
 /**
  * Packs both Flow packages and installs them into a clean npm consumer.
  * The engine is exercised first with Vue absent, proving it needs nothing;
- * then the Vue adapter and Vue are added, exercised and type-checked.
+ * then the Vue adapter and Vue are added, exercised and type-checked,
+ * on the lowest Vue the peer range allows and on the pinned one.
  */
 const root = resolve(".");
 const temp = await mkdtemp(join(tmpdir(), "flow-package-"));
@@ -61,7 +62,7 @@ try {
   });
   /** @param {string} directory */
   async function manifest(directory) {
-    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} */
+    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
     const parsed = JSON.parse(
       await readFile(join(directory, "package.json"), "utf8"),
     );
@@ -147,18 +148,14 @@ void outcome;`,
 
   // Stage 2: with the adapter and Vue installed, the adapter works and
   // type-checks, including the engine types it re-exports.
-  const vue = adapter.devDependencies?.["vue"];
-  if (!vue)
+  const pinned = adapter.devDependencies?.["vue"];
+  if (!pinned)
     throw new Error("vue is missing from the adapter's devDependencies.");
-  npm([
-    "install",
-    "--prefer-offline",
-    "--ignore-scripts",
-    "--no-audit",
-    "--no-fund",
-    tarball(adapter.name),
-    `vue@${vue}`,
-  ]);
+  const lowest = /^\^(\d+\.\d+\.\d+)$/.exec(
+    adapter.peerDependencies?.["vue"] ?? "",
+  )?.[1];
+  if (!lowest)
+    throw new Error("The adapter's vue peer range must be a caret range.");
   const entry = JSON.stringify(adapter.name);
   await writeFile(
     join(temp, "vue.mjs"),
@@ -170,7 +167,6 @@ if (flow.state.value.current !== "a") throw new Error("Packed adapter failed.");
 scope.stop();
 if (!flow.state.value.disposed) throw new Error("Packed adapter did not dispose.");`,
   );
-  node("vue.mjs");
   await writeFile(
     join(temp, "vue.ts"),
     `import { effectScope } from "vue";
@@ -182,7 +178,23 @@ const flow: UseFlowReturn | undefined = effectScope().run(() =>
 const outcome: Promise<FlowNextOutcome> | undefined = flow?.next();
 void outcome;`,
   );
-  typecheck("vue.ts", "ES2023,DOM");
+  // The lowest Vue the peer range allows, then the pinned one.
+  for (const version of [lowest, pinned]) {
+    npm([
+      "install",
+      "--prefer-offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      tarball(adapter.name),
+      `vue@${version}`,
+    ]);
+    const installed = await manifest(join(temp, "node_modules/vue"));
+    if (installed.version !== version)
+      throw new Error(`Expected vue@${version}, got ${installed.version}.`);
+    node("vue.mjs");
+    typecheck("vue.ts", "ES2023,DOM");
+  }
 
   console.log(
     "Packed contents, the engine without Vue, and the Vue adapter (runtime and types) passed.",

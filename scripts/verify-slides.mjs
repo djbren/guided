@@ -14,7 +14,8 @@ import { createRequire } from "node:module";
 /**
  * Packs both Slides packages and installs them into a clean npm consumer.
  * The core is imported first with Vue absent, proving it needs nothing; then
- * the Vue package and Vue are added, imported and type-checked.
+ * the Vue package and Vue are added, imported and type-checked, on the
+ * lowest Vue the peer range allows and on the pinned one.
  */
 const root = resolve(".");
 const temp = await mkdtemp(join(tmpdir(), "slides-package-"));
@@ -69,7 +70,7 @@ try {
   });
   /** @param {string} directory */
   async function manifest(directory) {
-    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} */
+    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
     const parsed = JSON.parse(
       await readFile(join(directory, "package.json"), "utf8"),
     );
@@ -164,31 +165,25 @@ void state;`,
 
   // Stage 2: with the Vue package and Vue installed, it imports and
   // type-checks.
-  const vue = adapter.devDependencies?.["vue"];
-  if (!vue)
+  const pinned = adapter.devDependencies?.["vue"];
+  if (!pinned)
     throw new Error("vue is missing from the Vue package's devDependencies.");
-  npm([
-    "install",
-    "--prefer-offline",
-    "--ignore-scripts",
-    "--no-audit",
-    "--no-fund",
-    tarball(adapter.name),
-    `vue@${vue}`,
-  ]);
+  const lowest = /^\^(\d+\.\d+\.\d+)$/.exec(
+    adapter.peerDependencies?.["vue"] ?? "",
+  )?.[1];
+  if (!lowest)
+    throw new Error("The Vue package's vue peer range must be a caret range.");
   const entry = JSON.stringify(adapter.name);
   await writeFile(
     join(temp, "vue.mjs"),
     `import * as components from ${entry};
 if (typeof components !== "object") throw new Error("Packed Vue import failed.");`,
   );
-  node("vue.mjs");
   await writeFile(
     join(temp, "vue.ts"),
     `import * as components from ${entry};
 void components;`,
   );
-  typecheck("vue.ts", "ES2023,DOM");
   await writeFile(
     join(temp, "vue-types.ts"),
     `import type { Slide, SlideDeckState } from ${entry};
@@ -197,7 +192,25 @@ const state: SlideDeckState | undefined = undefined;
 void slide;
 void state;`,
   );
-  typecheck("vue-types.ts", "ES2023,DOM");
+  // The lowest Vue the peer range allows, then the pinned one.
+  for (const version of [lowest, pinned]) {
+    npm([
+      "install",
+      "--prefer-offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      tarball(adapter.name),
+      `vue@${version}`,
+    ]);
+    const installed = await manifest(join(temp, "node_modules/vue"));
+    if (installed.version !== version)
+      throw new Error(`Expected vue@${version}, got ${installed.version}.`);
+    node("vue.mjs");
+    typecheck("vue.ts", "ES2023,DOM");
+    typecheck("vue-types.ts", "ES2023,DOM");
+  }
+
   // The Vue package re-exports the core's types only, never its runtime.
   await writeFile(
     join(temp, "vue-runtime.ts"),

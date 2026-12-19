@@ -1,12 +1,19 @@
 {
   "name": "@guided-ui/flow",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "license": "MIT",
   "description": "A framework-neutral engine for conditional, step-by-step journeys. Early development. No public release.",
-  "engines": {
-    "node": ">=26.13.1 <27"
+  "keywords": [
+    "flow",
+    "steps",
+    "stepper",
+    "wizard",
+    "multi-step",
+    "headless"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist/**/*.js",
