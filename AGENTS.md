@@ -22,6 +22,12 @@ Slides), with their browser tests in `e2e/`. Run scripts from the root.
   and each Vue package reaches its core only by package name;
   `tests/*-boundary.test.ts` enforce this.
 - Each product versions on its own; its core and Vue package move in lockstep.
+- A change that users of a package would notice needs a changeset
+  (`pnpm changeset`): `minor` for a new feature or a breaking change, whose
+  entry starts with "Breaking:", and `patch` for anything else. `major` is only
+  for an owner decision that a product is stable. Other changes need none. Until
+  0.1.0 is published, add no new ones: edit the first-release entry if the
+  feature list changes.
 - Vocabulary: **slide** is Slides' unit, **step** is Flow's, and **page** is a
   screen the host renders.
 - Render no branding, logo or attribution in a consumer's interface.

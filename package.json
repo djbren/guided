@@ -28,6 +28,7 @@
     "audit": "pnpm audit --audit-level=low"
   },
   "devDependencies": {
+    "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@types/aria-query": "5.0.4",

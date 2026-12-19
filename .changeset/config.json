@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "access": "public",
+  "baseBranch": "main",
+  "fixed": [
+    ["@guided-ui/slides", "@guided-ui/slides-vue"],
+    ["@guided-ui/flow", "@guided-ui/flow-vue"]
+  ],
+  "changedFilePatterns": [
+    "src/**",
+    "style.css",
+    "package.json",
+    "tsconfig.build.json",
+    "tsdown.config.mjs"
+  ],
+  "privatePackages": { "version": false, "tag": false }
+}
