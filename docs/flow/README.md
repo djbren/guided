@@ -169,8 +169,3 @@ packages and the demos, a packed consumer check and the browser tests in
 Chromium and a mobile profile. It may create build output but never fixes source or updates
 the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.
-
-## Origin
-
-Scaffolded on 30 November 2026 from an internal TypeScript project foundation
-(revision `b04a974`). No earlier Git history is carried.

@@ -117,8 +117,3 @@ the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.
 
 `pnpm dev:slides` serves the demos.
-
-## Origin
-
-Scaffolded on 30 November 2026 from an internal TypeScript project foundation
-(revision `b04a974`) with its Vue profile. No earlier Git history is carried.

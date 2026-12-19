@@ -1,8 +1,7 @@
 # Design
 
 Flow's canonical product and behaviour specification. It was locked with the
-owner on 30 November 2026 from the design agent's handoff and the earlier
-prototype; changes need an owner decision recorded in
+owner on 30 November 2026; changes need an owner decision recorded in
 [decisions.md](decisions.md).
 
 ## Boundary
