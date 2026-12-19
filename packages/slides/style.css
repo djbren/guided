@@ -86,12 +86,19 @@
   animation-name: slides-leave-next;
 }
 
-/* Reduced motion: slide falls back to fade, and fade to none. */
+/*
+ * Reduced motion: slide falls back to fade, and fade to none. The :dir() rules
+ * stay separate: Chrome and Edge before 120 do not support it, and would drop
+ * any rule that lists it.
+ */
 @media (prefers-reduced-motion: reduce) {
   .slides[data-slides-transition="slide"]
     .slides-slide[data-slides-phase="entering"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
-    .slides-slide[data-slides-phase="entering"],
+    .slides-slide[data-slides-phase="entering"] {
+    animation-name: slides-fade-in;
+  }
+
   .slides[data-slides-transition="slide"]:dir(rtl)
     .slides-slide[data-slides-phase="entering"],
   .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
@@ -102,7 +109,10 @@
   .slides[data-slides-transition="slide"]
     .slides-slide[data-slides-phase="leaving"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
-    .slides-slide[data-slides-phase="leaving"],
+    .slides-slide[data-slides-phase="leaving"] {
+    animation-name: slides-fade-out;
+  }
+
   .slides[data-slides-transition="slide"]:dir(rtl)
     .slides-slide[data-slides-phase="leaving"],
   .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
