@@ -14,6 +14,9 @@ instead; it includes this package.
 npm install @guided-ui/flow
 ```
 
+Supports Chrome and Edge 111, Firefox 114 and Safari 16.4, or later. The types need
+TypeScript 5.4 or later.
+
 ## Example
 
 ```ts

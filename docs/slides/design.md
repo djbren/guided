@@ -142,7 +142,8 @@ stateDiagram-v2
 - Reduced-motion preferences are handled in `style.css`: `slide` falls back to
   `fade`, and `fade` to `none`.
 - In a right-to-left page, `slide` mirrors: the next slide enters from the
-  left (S036).
+  left (S036). Chrome and Edge before 120 lack `:dir()` and do not mirror it
+  (G017 in [the repository's decisions](../decisions.md)).
 - No JavaScript animation hooks in the first version.
 
 ## Input

@@ -8,8 +8,11 @@ import { execFileSync } from "node:child_process";
  * The engine is exercised first with Vue absent, proving it needs nothing;
  * then the Vue adapter and Vue are added, exercised and type-checked,
  * on the lowest Vue the peer range allows and on the pinned one.
+ * Types are checked on the lowest TypeScript the READMEs state and on the
+ * repository's own.
  */
 const root = resolve(".");
+const lowestTypeScript = "5.4.5";
 const temp = await mkdtemp(join(tmpdir(), "flow-package-"));
 
 /** @param {string[]} args */
@@ -30,22 +33,23 @@ function node(file) {
  * @param {string} lib Type libraries the consumer compiles with.
  */
 function typecheck(file, lib) {
-  execFileSync(
-    process.execPath,
-    [
-      join(root, "node_modules/typescript/bin/tsc"),
-      "--noEmit",
-      "--strict",
-      "--lib",
-      lib,
-      "--module",
-      "NodeNext",
-      "--moduleResolution",
-      "NodeNext",
-      join(temp, file),
-    ],
-    { cwd: temp, stdio: "pipe" },
-  );
+  for (const directory of [temp, root])
+    execFileSync(
+      process.execPath,
+      [
+        join(directory, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--lib",
+        lib,
+        "--module",
+        "NodeNext",
+        "--moduleResolution",
+        "NodeNext",
+        join(temp, file),
+      ],
+      { cwd: temp, stdio: "pipe" },
+    );
 }
 
 try {
@@ -116,6 +120,7 @@ try {
     "--no-audit",
     "--no-fund",
     tarball(core.name),
+    `typescript@${lowestTypeScript}`,
   ]);
 
   // Stage 1: the root entry works with Vue absent.

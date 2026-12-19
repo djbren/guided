@@ -10,7 +10,8 @@ application owns the screens and the data.
 npm install @guided-ui/flow-vue
 ```
 
-Requires Vue 3.5.2 or later.
+Requires Vue 3.5.2 or later. Supports Chrome and Edge 111, Firefox 114 and
+Safari 16.4, or later. The types need TypeScript 5.4 or later.
 
 ## Example
 
