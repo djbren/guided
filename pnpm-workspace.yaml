@@ -3,3 +3,9 @@ packages:
   - examples/*
 minimumReleaseAgeExclude:
   - fast-check@5.0.1
+# js-beautify, under @vue/test-utils, pins glob 13 and editorconfig 3, which
+# have advisories and no fixed release in those ranges. It uses both only in its
+# command line tool, which the tests never run.
+overrides:
+  js-beautify>glob: 14.0.9
+  js-beautify>editorconfig: 4.0.3
