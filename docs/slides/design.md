@@ -161,7 +161,7 @@ stateDiagram-v2
   direction (leftward, or rightward in right to left) is next. Swipes that start on a form
   control are ignored. Swiping is on by default and is turned off with
   `:swipe="false"`.
-- No scroll-wheel navigation and no autoplay (S010).
+- No scroll-wheel navigation, and no autoplay yet (S010, S042).
 - Only the nearest deck answers a key or swipe, so a deck inside a slide moves on
   its own, and a key that something in the slide has already handled
   (`preventDefault`) is left alone (S040).
