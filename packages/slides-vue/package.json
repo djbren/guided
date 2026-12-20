@@ -12,6 +12,12 @@
     "transitions",
     "headless"
   ],
+  "homepage": "https://github.com/djbren/guided/tree/main/packages/slides-vue#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djbren/guided.git",
+    "directory": "packages/slides-vue"
+  },
   "publishConfig": {
     "access": "public"
   },

@@ -11,6 +11,12 @@
     "transitions",
     "headless"
   ],
+  "homepage": "https://github.com/djbren/guided/tree/main/packages/slides#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djbren/guided.git",
+    "directory": "packages/slides"
+  },
   "publishConfig": {
     "access": "public"
   },

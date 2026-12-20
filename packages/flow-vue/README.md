@@ -51,6 +51,6 @@ const { state, next, back } = useFlow({
 
 ## Documentation
 
-[Usage](../../docs/flow/README.md) · [Design](../../docs/flow/design.md)
+[Usage](https://github.com/djbren/guided/blob/main/docs/flow/README.md) · [Design](https://github.com/djbren/guided/blob/main/docs/flow/design.md)
 
 Early development: minor versions may include breaking changes. Licence: MIT.

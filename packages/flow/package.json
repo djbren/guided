@@ -12,6 +12,12 @@
     "multi-step",
     "headless"
   ],
+  "homepage": "https://github.com/djbren/guided/tree/main/packages/flow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djbren/guided.git",
+    "directory": "packages/flow"
+  },
   "publishConfig": {
     "access": "public"
   },

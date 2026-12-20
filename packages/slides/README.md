@@ -40,6 +40,6 @@ accessibility attributes, keys and swipes, and waiting for a transition to end.
 
 ## Documentation
 
-[Usage](../../docs/slides/README.md) · [Design](../../docs/slides/design.md)
+[Usage](https://github.com/djbren/guided/blob/main/docs/slides/README.md) · [Design](https://github.com/djbren/guided/blob/main/docs/slides/design.md)
 
 Early development: minor versions may include breaking changes. Licence: MIT.
