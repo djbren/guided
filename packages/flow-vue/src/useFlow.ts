@@ -29,7 +29,7 @@ export interface UseFlowStepView {
 
 export interface UseFlowReturn extends Pick<
   Flow,
-  "next" | "back" | "goTo" | "canGoTo" | "snapshot" | "restore"
+  "next" | "cancel" | "back" | "goTo" | "canGoTo" | "snapshot" | "restore"
 > {
   /** The engine's state, replaced on every change. */
   readonly state: Readonly<Ref<FlowState>>;
@@ -100,6 +100,7 @@ export function useFlow(options: UseFlowOptions): UseFlowReturn {
     state: shallowReadonly(state),
     steps: display,
     next: flow.next,
+    cancel: flow.cancel,
     back: flow.back,
     goTo: flow.goTo,
     canGoTo: (id) =>

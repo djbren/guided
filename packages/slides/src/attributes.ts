@@ -2,7 +2,17 @@
  * Markup every framework package renders the same way: the WAI-ARIA carousel
  * attributes and Slides' `data-slides-*` hooks.
  */
-import type { SlideDeckState } from "./types.js";
+import type { SlideDeckMessages, SlideDeckState } from "./types.js";
+
+/** The words used for any the host leaves out. */
+export const defaultMessages: SlideDeckMessages = Object.freeze({
+  carousel: "carousel",
+  slide: "slide",
+  position: (position: number, count: number) =>
+    `${String(position)} of ${String(count)}`,
+  announcement: (slide, position, count) =>
+    `Slide ${String(position)} of ${String(count)}: ${slide.label}`,
+} satisfies SlideDeckMessages);
 
 /** Attributes to spread onto an element; undefined means omit. */
 export type SlideDeckAttributes = Readonly<
@@ -20,28 +30,38 @@ export function slidePhase(state: SlideDeckState, id: string): SlidePhase {
 /** For the root, a labelled section: it is a region without an explicit role. */
 export function rootAttributes(
   state: SlideDeckState,
-  options: { readonly label: string; readonly transition: string },
+  options: {
+    readonly label: string;
+    readonly transition: string;
+    readonly messages?: Partial<SlideDeckMessages> | undefined;
+    /** From `readsRightToLeft`, read at each move; `slide` mirrors with it. */
+    readonly rightToLeft?: boolean;
+  },
 ): SlideDeckAttributes {
   return {
-    "aria-roledescription": "carousel",
+    "aria-roledescription":
+      options.messages?.carousel ?? defaultMessages.carousel,
     "aria-label": options.label,
     "data-slides-transition": options.transition,
     "data-slides-validity": state.validity,
     "data-direction": state.direction ?? undefined,
+    "data-slides-reading": options.rightToLeft ? "rtl" : undefined,
   };
 }
 
-/** For a mounted slide: a group labelled "n of m". */
+/** For a mounted slide: a group labelled with its position. */
 export function slideAttributes(
   state: SlideDeckState,
   id: string,
+  messages: Partial<SlideDeckMessages> = {},
 ): SlideDeckAttributes {
+  const words = { ...defaultMessages, ...messages };
   const phase = slidePhase(state, id);
   const position = state.slides.findIndex((slide) => slide.id === id) + 1;
   return {
     role: "group",
-    "aria-roledescription": "slide",
-    "aria-label": `${String(position)} of ${String(state.count)}`,
+    "aria-roledescription": words.slide,
+    "aria-label": words.position(position, state.count),
     "aria-hidden": phase === "leaving" ? "true" : undefined,
     inert: phase === "leaving" ? true : undefined,
     "data-slides-slide": id,
@@ -50,9 +70,11 @@ export function slideAttributes(
 }
 
 /** The live announcement for the current slide. */
-export function announcement(state: SlideDeckState): string {
+export function announcement(
+  state: SlideDeckState,
+  messages: Partial<SlideDeckMessages> = {},
+): string {
+  const words = { ...defaultMessages, ...messages };
   const slide = state.currentSlide;
-  return slide
-    ? `Slide ${String(state.position)} of ${String(state.count)}: ${slide.label}`
-    : "";
+  return slide ? words.announcement(slide, state.position, state.count) : "";
 }

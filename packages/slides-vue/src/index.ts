@@ -14,6 +14,7 @@ export type {
   SlideDeckIdleState,
   SlideDeckInvalidCurrentState,
   SlideDeckInvalidSlidesState,
+  SlideDeckMessages,
   SlideDeckMovingState,
   SlideDeckOptions,
   SlideDeckAttributes,

@@ -16,7 +16,9 @@ test("fade runs both slides together, then unmounts the outgoing one", async ({
 }) => {
   await page.goto("/harness.html?transition=fade");
   await expect(slides(page)).toHaveCount(1);
-  await next(page);
+  // By keyboard: WebKit does not focus a button that is clicked.
+  await page.getByRole("button", { name: "Next slide" }).focus();
+  await page.keyboard.press("Enter");
   expect(await animation(page, "leaving")).toBe("slides-fade-out");
   expect(await animation(page, "entering")).toBe("slides-fade-in");
   await expect(slides(page)).toHaveCount(1);

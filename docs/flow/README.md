@@ -54,7 +54,7 @@ const flow = useFlow({
 
 `useFlow` returns a read-only `state` ref, a `steps` list for progress
 displays (each step `done`, `current` or `upcoming`), the actions `next`,
-`back` and `goTo`, the query `canGoTo`, and `snapshot` and `restore`. It is
+`cancel`, `back` and `goTo`, the query `canGoTo`, and `snapshot` and `restore`. It is
 disposed with its component.
 
 ### Without a framework
@@ -76,6 +76,32 @@ const unsubscribe = flow.subscribe(() => render(flow.getState()));
   clear completion for the steps after the destination. They return their
   outcome directly.
 - One transition runs at a time; calls made meanwhile return `in-progress`.
+- `cancel()` ends a transition that is validating or saving and stays on the
+  step; `next()` then resolves to `cancelled`.
+
+### Slow or stuck callbacks
+
+Flow waits for `validate` and `save` as long as they take. Give the user a way
+to stop, or set a time limit, so a save that never finishes cannot trap them:
+
+```ts
+const flow = useFlow({
+  // …
+  save: async (stepId, { signal }) => {
+    await fetch(`/answers/${stepId}`, { method: "POST", body, signal });
+  },
+});
+
+async function next() {
+  const timer = setTimeout(flow.cancel, 10_000);
+  const outcome = await flow.next();
+  clearTimeout(timer);
+  if (outcome.status === "cancelled") showTryAgain();
+}
+```
+
+The server may have stored a save that was cancelled, so make saving the same
+step twice safe.
 
 ### Showing progress
 
@@ -166,6 +192,7 @@ pnpm check
 
 `check` runs formatting, lint, type checks, unit tests, the build of both
 packages and the playground, a packed consumer check and the browser tests in
-Chromium and a mobile profile. It may create build output but never fixes source or updates
+Chromium, a mobile profile, Firefox and WebKit, which
+`pnpm exec playwright install chromium firefox webkit` installs. It may create build output but never fixes source or updates
 the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.

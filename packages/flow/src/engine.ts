@@ -1,11 +1,13 @@
 /** Flow's framework-neutral journey engine. */
 import type {
   Flow,
+  FlowCancelOutcome,
   FlowMoveOutcome,
   FlowNextOutcome,
   FlowOptions,
   FlowPending,
   FlowRestoreOutcome,
+  FlowSignal,
   FlowSnapshot,
   FlowState,
   FlowStep,
@@ -103,6 +105,39 @@ function requireText(value: unknown, name: string): string {
   return value;
 }
 
+/** One run of the callbacks, which can be stopped while either is pending. */
+interface Run {
+  readonly signal: FlowSignal;
+  /** Resolves when stopped, so a callback that ignores the signal is not awaited. */
+  readonly stopped: Promise<void>;
+  readonly stop: () => void;
+}
+
+// Every supported platform has AbortController; the engine's own build loads
+// no platform types, so it is typed here.
+const platform = globalThis as unknown as {
+  readonly AbortController: new () => {
+    readonly signal: FlowSignal;
+    readonly abort: () => void;
+  };
+};
+
+function startRun(): Run {
+  const controller = new platform.AbortController();
+  let resolve: () => void = () => undefined;
+  const stopped = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return {
+    signal: controller.signal,
+    stopped,
+    stop: () => {
+      resolve();
+      controller.abort();
+    },
+  };
+}
+
 /** Creates a journey over fixed, ordered steps. */
 export function createFlow(options: FlowOptions): Flow {
   requireText(options.id, "id");
@@ -141,8 +176,14 @@ export function createFlow(options: FlowOptions): Flow {
   const listeners = new Set<() => void>();
   let notifying = false;
   let disposed = false;
-  /** Reads disposal afresh after an await, where narrowing would be stale. */
-  const ended = (): boolean => disposed;
+  /** The latest run of the callbacks; it is under way while `pending` is set. */
+  let run: Run | undefined;
+
+  /** Why a run ended early, if it did. Read afresh after each await. */
+  function interrupted({ signal }: Run): FlowNextOutcome | undefined {
+    if (disposed) return { status: "disposed" };
+    return signal.aborted ? { status: "cancelled" } : undefined;
+  }
 
   function view(): FlowState {
     const completed = Object.freeze(
@@ -291,16 +332,21 @@ export function createFlow(options: FlowOptions): Flow {
     if (!before.ids.includes(current))
       return advance(current, before.ids, model.completed);
 
+    const own = startRun();
+    run = own;
+    const context = { signal: own.signal };
     if (validate) {
       pend("validating");
       let verdict: unknown;
       try {
-        verdict = await validate(current);
+        verdict = await Promise.race([validate(current, context), own.stopped]);
       } catch (error) {
-        if (ended()) return { status: "disposed" };
-        return release({ status: "validation-error", error });
+        return (
+          interrupted(own) ?? release({ status: "validation-error", error })
+        );
       }
-      if (ended()) return { status: "disposed" };
+      const early = interrupted(own);
+      if (early) return early;
       if (!isValidation(verdict)) {
         release({ status: "unavailable" });
         throw new TypeError(
@@ -317,12 +363,12 @@ export function createFlow(options: FlowOptions): Flow {
     if (save) {
       pend("saving");
       try {
-        await save(current);
+        await Promise.race([save(current, context), own.stopped]);
       } catch (error) {
-        if (ended()) return { status: "disposed" };
-        return release({ status: "save-error", error });
+        return interrupted(own) ?? release({ status: "save-error", error });
       }
-      if (ended()) return { status: "disposed" };
+      const early = interrupted(own);
+      if (early) return early;
     }
     const after = evaluate();
     if ("error" in after)
@@ -333,6 +379,20 @@ export function createFlow(options: FlowOptions): Flow {
       return { status: "no-applicable-steps" };
     }
     return advance(current, after.ids, completed);
+  }
+
+  /** Ends the running transition on its step, without waiting for the callback. */
+  function cancel(): FlowCancelOutcome {
+    if (disposed) return { status: "disposed" };
+    if (notifying) return { status: "in-progress" };
+    if (!busy()) return { status: "unavailable" };
+    const own = run;
+    try {
+      pend(null);
+    } finally {
+      own?.stop();
+    }
+    return { status: "cancelled" };
   }
 
   function rank(id: string): number {
@@ -456,14 +516,17 @@ export function createFlow(options: FlowOptions): Flow {
     if (disposed) return;
     disposed = true;
     listeners.clear();
+    const running = model.kind === "active" && model.pending !== null;
     if (model.kind === "active") model = { ...model, pending: null };
     state = view();
+    if (running) run?.stop();
   }
 
   return {
     getState: () => state,
     subscribe,
     next,
+    cancel,
     back,
     goTo,
     canGoTo,

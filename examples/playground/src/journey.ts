@@ -3,9 +3,9 @@ import { reactive, ref, watch } from "vue";
 import { useFlow } from "@guided-ui/flow-vue";
 import type { FlowIncompatibility } from "@guided-ui/flow-vue";
 import { record } from "./events";
+import { explain, limitedNext, pretendCheck, pretendSave } from "./pretend";
 import { settings } from "./settings";
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const blank = () => ({ name: "", role: "", days: [] as string[] });
 type Answers = ReturnType<typeof blank>;
 
@@ -32,7 +32,7 @@ export function useJourney() {
   const answers = reactive(blank());
   /** What stopped the last attempt to move on. */
   const problem = ref("");
-  /** Counts refused attempts, so the screen can focus what needs an answer. */
+  /** Counts failed attempts, so the screen can focus what needs an answer. */
   const refusals = ref(0);
   /** Why a saved draft cannot be used. It is kept until the user starts over. */
   const draftProblem = ref("");
@@ -62,27 +62,20 @@ export function useJourney() {
       },
       { id: "review", label: "Review" },
     ],
-    validate: (stepId) => {
-      const issue = settings.validate ? check(stepId) : "";
-      return issue ? { valid: false, issues: issue } : { valid: true };
+    validate: async (stepId, { signal }) => {
+      const issues =
+        (settings.validate && check(stepId)) || (await pretendCheck(signal));
+      return issues ? { valid: false, issues } : { valid: true };
     },
-    save: async () => {
-      if (settings.saveDelay) await wait(settings.saveDelay);
-      if (settings.saveFails)
-        throw new Error("The playground refused to save.");
-    },
+    save: (_stepId, { signal }) => pretendSave(signal),
   });
 
   async function next(): Promise<void> {
     problem.value = "";
-    const outcome = await flow.next();
+    const outcome = await limitedNext(flow);
     record(`next() → ${outcome.status}`);
-    if (outcome.status === "blocked") {
-      problem.value = String(outcome.issues);
-      refusals.value += 1;
-    }
-    if (outcome.status === "save-error")
-      problem.value = "That could not be saved. Try again.";
+    problem.value = explain(outcome);
+    if (problem.value) refusals.value += 1;
   }
   function back(): void {
     problem.value = "";
@@ -168,6 +161,7 @@ export function useJourney() {
     next,
     back,
     goTo,
+    cancel: flow.cancel,
     startOver,
   };
 }

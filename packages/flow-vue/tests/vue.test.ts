@@ -44,6 +44,19 @@ describe("useFlow", () => {
     scope.stop();
   });
 
+  it("cancels a save that never finishes", async () => {
+    const { scope, flow } = mount({
+      steps: [{ id: "a", label: "About you" }],
+      save: () => new Promise(() => undefined),
+    });
+    const pending = flow.next();
+    expect(flow.state.value.pending).toBe("saving");
+    expect(flow.cancel()).toEqual({ status: "cancelled" });
+    expect(flow.state.value).toMatchObject({ pending: null, canNext: true });
+    expect(await pending).toEqual({ status: "cancelled" });
+    scope.stop();
+  });
+
   it("lists labelled steps as done, current or upcoming", async () => {
     const { scope, flow } = mount({
       steps: [

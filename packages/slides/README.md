@@ -16,9 +16,6 @@ npm install @guided-ui/slides
 Supports Chrome and Edge 111, Firefox 114 and Safari 16.4, or later. The types need
 TypeScript 5.4 or later.
 
-With the stylesheet, the `slide` transition does not mirror in right-to-left pages
-in Chrome and Edge before 120.
-
 ## Example
 
 ```ts

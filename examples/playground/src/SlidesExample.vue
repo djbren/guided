@@ -4,6 +4,7 @@ import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
 import { cards, scenes } from "./content";
 import { record } from "./events";
 import { controlLabels, deckStyle, settings } from "./settings";
+import { messages } from "./words";
 
 const props = defineProps<{ kind: "gallery" | "cards" }>();
 const slides = computed(() =>
@@ -38,6 +39,7 @@ const card = (id: string) => cards.find((entry) => entry.id === id);
     :can-next="settings.canNext"
     :can-previous="settings.canPrevious"
     :swipe="settings.swipe"
+    :messages="messages(settings.language)"
     :style="deckStyle()"
     @next="record('next')"
     @previous="record('previous')"

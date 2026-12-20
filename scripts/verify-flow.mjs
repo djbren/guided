@@ -145,7 +145,16 @@ if (first.status !== "advanced" || second.status !== "completed")
     join(temp, "core.ts"),
     `import { createFlow } from ${name};
 import type { FlowNextOutcome } from ${name};
-const flow = createFlow({ id: "check", revision: "1", steps: [{ id: "a" }] });
+const flow = createFlow({
+  id: "check",
+  revision: "1",
+  steps: [{ id: "a" }],
+  // The signal is typed without the DOM or Node libraries.
+  save: (_id, { signal }) => {
+    const aborted: boolean = signal.aborted;
+    void aborted;
+  },
+});
 const outcome: Promise<FlowNextOutcome> = flow.next();
 void outcome;`,
   );

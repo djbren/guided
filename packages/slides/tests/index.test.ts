@@ -6,6 +6,8 @@ it("exposes the store, the motion helper and the attribute builders", () => {
     "announcement",
     "attachInput",
     "createSlideDeck",
+    "defaultMessages",
+    "readsRightToLeft",
     "rootAttributes",
     "settleAfterMotion",
     "slideAttributes",

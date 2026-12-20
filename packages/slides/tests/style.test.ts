@@ -10,13 +10,19 @@ const selectorLists = [...css.matchAll(/([^{};]+)\{/g)].map(([, list = ""]) =>
   list.split(",").map((selector) => selector.trim().replace(/\s+/g, " ")),
 );
 
-// Chrome and Edge before 120 do not support :dir(), and a browser drops a whole
-// rule when it does not support one selector in its list.
-test(":dir() never shares a selector list with a selector that works without it", () => {
-  const withDir = selectorLists.filter((list) =>
-    list.some((selector) => selector.includes(":dir(")),
-  );
-  expect(withDir).not.toHaveLength(0);
-  for (const list of withDir)
-    expect(list.filter((selector) => !selector.includes(":dir("))).toEqual([]);
+// Build tools rewrite :dir() into a list of languages for older browsers, which
+// is wrong for a page that sets its direction without one of those languages.
+test("the stylesheet does not use :dir()", () => {
+  expect(css).not.toContain(":dir(");
+  expect(css).toContain('[data-slides-reading="rtl"]');
+});
+
+// A deck can sit inside another deck's slide, which must not animate it.
+test("a transition styles only the deck's own slides", () => {
+  const moving = selectorLists
+    .flat()
+    .filter((selector) => selector.includes("[data-slides-transition"));
+  expect(moving).not.toHaveLength(0);
+  for (const selector of moving)
+    expect(selector).toContain("> .slides-viewport > .slides-slide");
 });

@@ -50,13 +50,21 @@ owner on 30 November 2026; changes need an owner decision recorded in
 - `back()` and `goTo()` are synchronous and return their outcome directly;
   only `next()` returns a promise (F019).
 - One transition at a time. Calls during validation or saving return
-  `in-progress`; nothing is cancelled. No automatic retries.
+  `in-progress`, except `cancel()`. No automatic retries and no time limit.
+- **`cancel()`** — ends the running transition at once and stays on the current
+  step, whether it was validating or saving. `next()` resolves to `cancelled`
+  without waiting for the callback, whose late result is ignored. With nothing
+  running it returns `unavailable` (F031).
 
 ## Callbacks
 
 - `validate(stepId)` returns (or resolves to) `{ valid: true }` or
   `{ valid: false, issues }`; `issues` is whatever the host wants to show.
 - `save(stepId)` persists the host's data for the step being left.
+- Both also receive `{ signal }`, one `AbortSignal` per call of `next()`. It
+  aborts when the host calls `cancel()`, or `dispose()` while a callback runs.
+  Cancelling cannot undo work the callback has already done, so a cancelled save
+  may still have been stored.
 - A callback that throws or rejects produces `validation-error` or
   `save-error` with the original error. Either way the journey stays on the
   current step.
@@ -66,11 +74,12 @@ owner on 30 November 2026; changes need an owner decision recorded in
 Outcomes are values. Only programming mistakes throw (for example a malformed
 step list or duplicate IDs).
 
-| Action               | Outcomes                                                                                                                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next()`             | `advanced`, `completed`, `blocked` (`issues`), `validation-error` (`error`), `save-error` (`error`), `eligibility-error` (`stepId`, `error`), `in-progress`, `no-applicable-steps`, `unavailable`, `disposed` |
-| `back()`, `goTo(id)` | `moved`, `unavailable`, `in-progress`, `disposed`                                                                                                                                                             |
-| `restore(snapshot)`  | `restored`, `incompatible` (`reason`), `eligibility-error`, `in-progress`, `disposed`                                                                                                                         |
+| Action               | Outcomes                                                                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next()`             | `advanced`, `completed`, `blocked` (`issues`), `validation-error` (`error`), `save-error` (`error`), `eligibility-error` (`stepId`, `error`), `in-progress`, `no-applicable-steps`, `cancelled`, `unavailable`, `disposed` |
+| `cancel()`           | `cancelled`, `unavailable`, `in-progress` (inside a listener), `disposed`                                                                                                                                                  |
+| `back()`, `goTo(id)` | `moved`, `unavailable`, `in-progress`, `disposed`                                                                                                                                                                          |
+| `restore(snapshot)`  | `restored`, `incompatible` (`reason`), `eligibility-error`, `in-progress`, `disposed`                                                                                                                                      |
 
 ## State
 
@@ -120,12 +129,12 @@ stateDiagram-v2
     Active --> Complete: next() skips or leaves the last step without callbacks
     Active --> Empty: next() when nothing applies
 
-    Validating --> Active: blocked or error, or advanced without save
+    Validating --> Active: cancel(), blocked or error, or advanced without save
     Validating --> Saving: valid
     Validating --> Complete: valid on the last step, without save
     Validating --> Empty: valid, without save, and nothing applies
 
-    Saving --> Active: advanced, save-error or eligibility-error
+    Saving --> Active: cancel(), advanced, save-error or eligibility-error
     Saving --> Complete: saved on the last step
     Saving --> Empty: saved, and nothing applies
 
@@ -161,7 +170,7 @@ stateDiagram-v2
 `useFlow({ id, revision, steps, validate, save })`, where each step is
 `{ id, label, eligible? }`. Returns a read-only `state` ref; `steps`, the
 eligible steps each marked `done`, `current` or `upcoming`; the actions
-`next`, `back`, `goTo` and the query `canGoTo`; and `snapshot` and `restore`.
+`next`, `cancel`, `back`, `goTo` and the query `canGoTo`; and `snapshot` and `restore`.
 It is disposed with its Vue effect scope.
 
 ## Packages and status

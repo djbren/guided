@@ -8,6 +8,22 @@ export interface Slide {
   readonly label: string;
 }
 
+/** The words Slides writes or has read aloud. */
+export interface SlideDeckMessages {
+  /** What a screen reader calls the deck. Default "carousel". */
+  readonly carousel: string;
+  /** What a screen reader calls each slide. Default "slide". */
+  readonly slide: string;
+  /** The visible position and each slide's name. Default "2 of 5". */
+  readonly position: (position: number, count: number) => string;
+  /** Read aloud after the user moves. Default "Slide 2 of 5: label". */
+  readonly announcement: (
+    slide: Slide,
+    position: number,
+    count: number,
+  ) => string;
+}
+
 /** A move a control, key or swipe asks for. */
 export type SlideDeckRequest =
   | { readonly type: "next" }

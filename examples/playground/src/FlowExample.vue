@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
 import DraftProblem from "./DraftProblem.vue";
+import PendingNotice from "./PendingNotice.vue";
 import StepScreen from "./StepScreen.vue";
 import { useJourney } from "./journey";
 
@@ -68,9 +69,7 @@ watch(
         <button v-else type="button" @click="journey.startOver()">
           Start over
         </button>
-        <span role="status">{{
-          state.pending === "saving" ? "Saving…" : ""
-        }}</span>
+        <PendingNotice :pending="state.pending" @stop="journey.cancel()" />
       </div>
     </form>
   </div>

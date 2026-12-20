@@ -28,6 +28,7 @@ test("every example loads without errors", async ({ page }) => {
     ["Cards", "A walking trail for the valley"],
     ["Flow", "Your name"],
     ["Flow with Slides", "Your name"],
+    ["Stress", "Choose a branch"],
   ] as const) {
     await nav.getByRole("button", { name, exact: true }).click();
     await expect(page.locator(".stage").getByText(text).first()).toBeVisible();
@@ -35,7 +36,7 @@ test("every example loads without errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-for (const example of ["gallery", "cards", "flow", "together"])
+for (const example of ["gallery", "cards", "flow", "together", "stress"])
   test(`${example} never scrolls sideways`, async ({ page }) => {
     await page.goto(`/?example=${example}`);
     await openDrawer(page);
@@ -133,12 +134,13 @@ for (const [example, next] of [
     await forward.click();
     await expect(heading("How you will join")).toBeVisible();
 
-    await drawer(page).getByLabel("Make saving fail").check();
+    const saving = drawer(page).getByLabel("Saving", { exact: true });
+    await saving.selectOption("fails");
     await forward.click();
     await expect(
       stage.getByText("That could not be saved. Try again."),
     ).toBeVisible();
-    await drawer(page).getByLabel("Make saving fail").uncheck();
+    await saving.selectOption("works");
 
     await drawer(page)
       .getByLabel("Ask for volunteering days")
@@ -233,7 +235,7 @@ test("an unreadable draft is reported", async ({ page }) => {
   );
 });
 
-for (const example of ["gallery", "cards", "flow", "together"])
+for (const example of ["gallery", "cards", "flow", "together", "stress"])
   test(`${example} can fill the whole window`, async ({ page }) => {
     await page.goto(`/?example=${example}&width=window`);
     const size = page.viewportSize();
@@ -254,3 +256,167 @@ for (const example of ["gallery", "cards", "flow", "together"])
       page.getByRole("heading", { name: "Guided playground" }),
     ).toBeVisible();
   });
+
+for (const [example, next] of [
+  ["flow", "Next"],
+  ["together", "Next slide"],
+] as const)
+  for (const [setting, status] of [
+    ["saveResult", "Saving…"],
+    ["checkResult", "Checking…"],
+  ] as const)
+    test(`${example}: ${setting} never finishing can be stopped, by hand or a time limit`, async ({
+      page,
+    }) => {
+      await page.goto(`/?example=${example}&validate=false&${setting}=hangs`);
+      const stage = page.locator(".stage");
+      const forward = stage.getByRole("button", { name: next, exact: true });
+      const stopped = stage.getByText("That was stopped. Try again.");
+      await forward.click();
+      await expect(stage.getByText(status)).toBeVisible();
+      await expect(forward).toBeDisabled();
+      await stage.getByRole("button", { name: "Stop" }).click();
+      await expect(stopped).toBeVisible();
+      await expect(stage.getByLabel("Name")).toBeFocused();
+
+      await openDrawer(page);
+      await drawer(page).getByLabel("Give up after").fill("250");
+      await forward.click();
+      await expect(stopped).toBeHidden();
+      await expect(stopped).toBeVisible();
+      await expect(forward).toBeEnabled();
+    });
+
+test("Slides' own words follow the language, and keep their order right to left", async ({
+  page,
+}) => {
+  await page.goto("/?rtl=true&language=fr");
+  await page.getByRole("button", { name: "Next slide" }).click();
+  await expect(position(page)).toHaveText("2 sur 4");
+  await expect(page.locator(".slides-status")).toHaveText(
+    "Diapositive 2 sur 4: Meadow in summer",
+  );
+  await openDrawer(page);
+  const words = drawer(page).getByLabel("Slides' own words");
+  // Where the first and last characters of the position are drawn.
+  const ends = () =>
+    position(page).evaluate((element) => {
+      const text = element.firstChild;
+      if (!text) throw new Error("No text.");
+      const left = (at: number) => {
+        const range = document.createRange();
+        range.setStart(text, at);
+        range.setEnd(text, at + 1);
+        return range.getBoundingClientRect().left;
+      };
+      return {
+        first: left(0),
+        last: left((text.textContent ?? "").length - 1),
+      };
+    });
+  await words.selectOption("en");
+  await expect(position(page)).toHaveText("2 of 4");
+  const english = await ends();
+  expect(english.first).toBeLessThan(english.last);
+  await words.selectOption("ar");
+  await expect(position(page)).toHaveText("2 من 4");
+  const arabic = await ends();
+  expect(arabic.first).toBeGreaterThan(arabic.last);
+});
+
+test.describe("stress", () => {
+  const journey = (page: Page) =>
+    page.getByRole("region", { name: "Stress journey" });
+  const at = (page: Page) =>
+    journey(page).locator(":scope > .slides-controls .slides-position");
+  const slides = (page: Page) =>
+    journey(page).locator(":scope > .slides-viewport > .slides-slide");
+
+  test("many moves outrun long transitions and end on one slide", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/?example=stress&stressSteps=500&transition=slide&duration=1000",
+    );
+    const rush = page.getByRole("button", { name: "Make 25 moves" });
+    await rush.click();
+    await expect(at(page)).toHaveText("26 of 501");
+    await rush.click();
+    await expect(at(page)).toHaveText("51 of 501");
+    await expect(slides(page)).toHaveCount(1);
+    await expect(
+      journey(page).getByRole("heading", { name: "Step 50", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("a branch halves the journey, and going back restores it", async ({
+    page,
+  }) => {
+    await page.goto("/?example=stress&contentDelay=0");
+    await page.getByLabel("Odd steps").check();
+    await expect(at(page)).toHaveText("1 of 31");
+    await page.getByRole("button", { name: "Make 25 moves" }).click();
+    await expect(at(page)).toHaveText("26 of 31");
+    await expect(
+      journey(page).getByRole("heading", { name: "Step 49" }),
+    ).toBeVisible();
+    await journey(page).locator(":scope > .slides-viewport").focus();
+    await page.keyboard.press("Home");
+    await page.getByLabel("Everything").check();
+    await expect(at(page)).toHaveText("1 of 61");
+  });
+
+  test("late content arrives in the slide that asked for it", async ({
+    page,
+  }) => {
+    await page.goto("/?example=stress&contentDelay=250");
+    const next = page.getByRole("button", { name: "Next slide" });
+    await next.click();
+    await expect(page.getByText("Loading…")).toBeVisible();
+    await expect(page.getByRole("img", { name: "1,500 dots" })).toBeVisible();
+    await next.click();
+    await expect(
+      page.getByRole("region", { name: "Deck inside a slide" }),
+    ).toBeVisible();
+    await expect(page.getByRole("img", { name: "1,500 dots" })).toHaveCount(0);
+  });
+
+  test("three decks move on their own", async ({ page }) => {
+    await page.goto("/?example=stress&contentDelay=0&transition=none");
+    const next = page.getByRole("button", { name: "Next slide" });
+    await next.click();
+    await next.click();
+    await expect(at(page)).toHaveText("3 of 61");
+    const inner = page.getByRole("region", { name: "Deck inside a slide" });
+    const second = page.getByRole("region", { name: "A second deck" });
+    await inner.getByRole("button", { name: "Next inner slide" }).focus();
+    await page.keyboard.press("ArrowRight");
+    const entering = inner.locator("[data-slides-phase=entering]");
+    expect(
+      await entering.evaluate((slide) => getComputedStyle(slide).animationName),
+    ).toBe("slides-enter-next");
+    await expect(inner.locator(".slides-position")).toHaveText("2 of 3");
+    await expect(inner.locator(".slides-slide")).toHaveCount(1);
+    await second.getByRole("button", { name: "Previous scene" }).click();
+    await expect(second.locator(".slides-position")).toHaveText("6 of 6");
+    await expect(inner.locator(".slides-position")).toHaveText("2 of 3");
+    await expect(at(page)).toHaveText("3 of 61");
+    await journey(page).locator(":scope > .slides-viewport").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(at(page)).toHaveText("4 of 61");
+  });
+
+  for (const [result, message] of [
+    ["refuses", "The playground refused this answer."],
+    ["fails", "That could not be checked. Try again."],
+  ] as const)
+    test(`a check that ${result} stops many moves at the first`, async ({
+      page,
+    }) => {
+      await page.goto(`/?example=stress&checkDelay=250&checkResult=${result}`);
+      await page.getByRole("button", { name: "Make 25 moves" }).click();
+      await expect(page.getByText("Checking…")).toBeVisible();
+      await expect(page.getByText(message)).toBeVisible();
+      await expect(at(page)).toHaveText("1 of 61");
+    });
+});

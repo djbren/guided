@@ -6,7 +6,8 @@
   "description": "Examples of Slides and Flow with live settings.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build"
+    "build": "vite build",
+    "serve:test": "NODE_ENV=development vite build --mode development --outDir dist/e2e && vite preview --host 127.0.0.1 --outDir dist/e2e"
   },
   "dependencies": {
     "@guided-ui/flow-vue": "workspace:*",

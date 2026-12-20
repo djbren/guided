@@ -10,6 +10,7 @@ import {
 import FlowExample from "./FlowExample.vue";
 import SettingsDrawer from "./SettingsDrawer.vue";
 import SlidesExample from "./SlidesExample.vue";
+import StressExample from "./StressExample.vue";
 import TogetherExample from "./TogetherExample.vue";
 import { events } from "./events";
 import { address, example, examples, settings } from "./settings";
@@ -108,6 +109,10 @@ onBeforeUnmount(() => {
         <TogetherExample
           v-else-if="example === 'together'"
           :key="settings.revision"
+        />
+        <StressExample
+          v-else-if="example === 'stress'"
+          :key="settings.stressSteps"
         />
         <SlidesExample v-else :key="example" :kind="example" />
       </div>

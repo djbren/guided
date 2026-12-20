@@ -16,6 +16,25 @@ export type FlowValidation =
   | { readonly valid: true }
   | { readonly valid: false; readonly issues?: unknown };
 
+/**
+ * The platform's `AbortSignal` where its types are loaded, and the part Flow
+ * relies on elsewhere, so the types need no DOM or Node library.
+ */
+export type FlowSignal = typeof globalThis extends {
+  AbortSignal: { prototype: infer Signal };
+}
+  ? Signal
+  : {
+      readonly aborted: boolean;
+      readonly addEventListener: (type: "abort", listener: () => void) => void;
+    };
+
+/** What `validate` and `save` receive besides the step. */
+export interface FlowCallbackContext {
+  /** Aborts when the host cancels the move or disposes the journey. */
+  readonly signal: FlowSignal;
+}
+
 /** Fixed configuration for one journey. */
 export interface FlowOptions {
   /** Identifies the journey in snapshots. */
@@ -27,9 +46,13 @@ export interface FlowOptions {
   /** Checks the current step before moving forward. Omitted means valid. */
   readonly validate?: (
     stepId: string,
+    context: FlowCallbackContext,
   ) => FlowValidation | Promise<FlowValidation>;
   /** Persists the host's data for the step being left. Omitted means nothing to save. */
-  readonly save?: (stepId: string) => void | Promise<void>;
+  readonly save?: (
+    stepId: string,
+    context: FlowCallbackContext,
+  ) => void | Promise<void>;
 }
 
 /** Fields every state shares. */
@@ -116,6 +139,13 @@ export type FlowNextOutcome =
       readonly error: unknown;
     }
   | { readonly status: "no-applicable-steps" }
+  | { readonly status: "cancelled" }
+  | { readonly status: "unavailable" };
+
+/** The outcome of `cancel()`. */
+export type FlowCancelOutcome =
+  | FlowBusyOutcome
+  | { readonly status: "cancelled" }
   | { readonly status: "unavailable" };
 
 /** The outcome of `back()` and `goTo()`. */
@@ -145,6 +175,11 @@ export interface Flow {
   /** Notifies synchronously after each change; returns an unsubscribe function. */
   readonly subscribe: (listener: () => void) => () => void;
   readonly next: () => Promise<FlowNextOutcome>;
+  /**
+   * Stops waiting for a running `validate` or `save` and stays on the step.
+   * The callback's signal aborts; work it ignores the signal for may still end.
+   */
+  readonly cancel: () => FlowCancelOutcome;
   readonly back: () => FlowMoveOutcome;
   readonly goTo: (stepId: string) => FlowMoveOutcome;
   readonly canGoTo: (stepId: string) => boolean;

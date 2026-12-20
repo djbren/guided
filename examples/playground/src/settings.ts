@@ -23,6 +23,12 @@ export const examples = [
     title: "Flow with Slides",
     about: "The same sign-up, with Slides showing each of Flow's steps.",
   },
+  {
+    id: "stress",
+    title: "Stress",
+    about:
+      "A long branching journey with late content, a deck inside a slide and a second deck.",
+  },
 ] as const;
 
 export type ExampleId = (typeof examples)[number]["id"];
@@ -44,7 +50,13 @@ export const defaults = {
   validate: true,
   daysStep: "volunteering",
   saveDelay: 0,
-  saveFails: false,
+  checkDelay: 0,
+  checkResult: "works",
+  saveResult: "works",
+  timeLimit: 0,
+  stressSteps: 60,
+  contentDelay: 500,
+  language: "en",
   draft: false,
   revision: "1",
   rtl: false,
@@ -83,10 +95,17 @@ export type Field = FieldBase &
       }
   );
 
-const all: readonly ExampleId[] = ["gallery", "cards", "flow", "together"];
+const all: readonly ExampleId[] = [
+  "gallery",
+  "cards",
+  "flow",
+  "together",
+  "stress",
+];
 const slides: readonly ExampleId[] = ["gallery", "cards"];
-const decks: readonly ExampleId[] = ["gallery", "cards", "together"];
+const decks: readonly ExampleId[] = ["gallery", "cards", "together", "stress"];
 const flows: readonly ExampleId[] = ["flow", "together"];
+const journeys: readonly ExampleId[] = ["flow", "together", "stress"];
 
 export const groups: readonly {
   readonly title: string;
@@ -230,23 +249,87 @@ export const groups: readonly {
     ],
   },
   {
-    title: "Saving",
+    title: "Stress",
     fields: [
       {
         kind: "range",
-        key: "saveDelay",
-        label: "Time to save",
-        examples: flows,
+        key: "stressSteps",
+        label: "Number of steps",
+        hint: "Restarts the journey.",
+        examples: ["stress"],
+        min: 10,
+        max: 500,
+        step: 10,
+        unit: "",
+      },
+      {
+        kind: "range",
+        key: "contentDelay",
+        label: "Content arrives after",
+        examples: ["stress"],
+        min: 0,
+        max: 3000,
+        step: 250,
+        unit: "ms",
+      },
+    ],
+  },
+  {
+    title: "Checking and saving",
+    fields: [
+      {
+        kind: "range",
+        key: "checkDelay",
+        label: "Time to check",
+        examples: journeys,
         min: 0,
         max: 3000,
         step: 250,
         unit: "ms",
       },
       {
-        kind: "toggle",
-        key: "saveFails",
-        label: "Make saving fail",
-        examples: flows,
+        kind: "choice",
+        key: "checkResult",
+        label: "Checking",
+        examples: journeys,
+        options: [
+          { value: "works", label: "Accepts" },
+          { value: "refuses", label: "Refuses" },
+          { value: "fails", label: "Fails" },
+          { value: "hangs", label: "Never finishes" },
+        ],
+      },
+      {
+        kind: "range",
+        key: "saveDelay",
+        label: "Time to save",
+        examples: journeys,
+        min: 0,
+        max: 3000,
+        step: 250,
+        unit: "ms",
+      },
+      {
+        kind: "choice",
+        key: "saveResult",
+        label: "Saving",
+        examples: journeys,
+        options: [
+          { value: "works", label: "Works" },
+          { value: "fails", label: "Fails" },
+          { value: "hangs", label: "Never finishes" },
+        ],
+      },
+      {
+        kind: "range",
+        key: "timeLimit",
+        label: "Give up after",
+        hint: "With 0, only the Stop button gives up.",
+        examples: journeys,
+        min: 0,
+        max: 5000,
+        step: 250,
+        unit: "ms",
       },
       {
         kind: "toggle",
@@ -271,6 +354,18 @@ export const groups: readonly {
   {
     title: "Page",
     fields: [
+      {
+        kind: "choice",
+        key: "language",
+        label: "Slides' own words",
+        hint: "The position, and what a screen reader hears.",
+        examples: decks,
+        options: [
+          { value: "en", label: "English" },
+          { value: "fr", label: "French" },
+          { value: "ar", label: "Arabic" },
+        ],
+      },
       {
         kind: "toggle",
         key: "rtl",

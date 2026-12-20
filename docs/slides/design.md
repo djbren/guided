@@ -142,8 +142,8 @@ stateDiagram-v2
 - Reduced-motion preferences are handled in `style.css`: `slide` falls back to
   `fade`, and `fade` to `none`.
 - In a right-to-left page, `slide` mirrors: the next slide enters from the
-  left (S036). Chrome and Edge before 120 lack `:dir()` and do not mirror it
-  (G017 in [the repository's decisions](../decisions.md)).
+  left (S036). The adapter reads the direction at each move
+  and sets `data-slides-reading="rtl"` on the root, which `style.css` uses (S041).
 - No JavaScript animation hooks in the first version.
 
 ## Input
@@ -162,6 +162,9 @@ stateDiagram-v2
   control are ignored. Swiping is on by default and is turned off with
   `:swipe="false"`.
 - No scroll-wheel navigation and no autoplay (S010).
+- Only the nearest deck answers a key or swipe, so a deck inside a slide moves on
+  its own, and a key that something in the slide has already handled
+  (`preventDefault`) is left alone (S040).
 - Input produces requests, so it follows the same controlled and uncontrolled
   rules as the controls.
 
@@ -181,6 +184,9 @@ Slides follows the WAI-ARIA carousel pattern (S011):
   changes the host makes are not announced.
 - Focus stays on the control used. If focus was inside the outgoing slide when
   it unmounts, it moves to the viewport without scrolling.
+- Every word Slides writes or has read aloud can be replaced with `messages`:
+  `carousel`, `slide`, `position(position, count)` and
+  `announcement(slide, position, count)`. Any left out stay English (S039).
 - The core provides attribute builders for the root, viewport and slides, so
   every framework package renders the same markup.
 
@@ -188,15 +194,16 @@ Slides follows the WAI-ARIA carousel pattern (S011):
 
 ### `<SlideDeck>`
 
-| Prop                       | Type             | Notes                                                  |
-| -------------------------- | ---------------- | ------------------------------------------------------ |
-| `slides`                   | `Slide[]`        | Required.                                              |
-| `label`                    | `string`         | Required, non-blank. Names the region.                 |
-| `current`                  | `string \| null` | Optional; supports `v-model:current`.                  |
-| `transition`               | `string`         | `none`, `fade` (default) or `slide`, or a custom name. |
-| `loop`                     | `boolean`        | Default `false`.                                       |
-| `can-next`, `can-previous` | `boolean`        | Default `true`. Further limit movement.                |
-| `swipe`                    | `boolean`        | Default `true`.                                        |
+| Prop                       | Type                         | Notes                                                  |
+| -------------------------- | ---------------------------- | ------------------------------------------------------ |
+| `slides`                   | `Slide[]`                    | Required.                                              |
+| `label`                    | `string`                     | Required, non-blank. Names the region.                 |
+| `current`                  | `string \| null`             | Optional; supports `v-model:current`.                  |
+| `transition`               | `string`                     | `none`, `fade` (default) or `slide`, or a custom name. |
+| `loop`                     | `boolean`                    | Default `false`.                                       |
+| `can-next`, `can-previous` | `boolean`                    | Default `true`. Further limit movement.                |
+| `swipe`                    | `boolean`                    | Default `true`.                                        |
+| `messages`                 | `Partial<SlideDeckMessages>` | Optional. Replaces the English words Slides uses.      |
 
 **Events:** `next`, `previous` and `go` (with the slide ID), emitted for every
 request, plus `update:current` with the requested slide's ID.
@@ -223,7 +230,8 @@ request, plus `update:current` with the requested slide's ID.
 
 Placed inside `<SlideDeck>`. It renders the previous and next buttons and an
 "n of m" status, using `previous-label` and `next-label` props that default to
-"Previous slide" and "Next slide". It sends requests through the surrounding
+"Previous slide" and "Next slide". The status uses `messages.position` and has
+`dir="auto"`, so it keeps its order in a page that reads the other way. It sends requests through the surrounding
 `<SlideDeck>`, so it follows the same control rules.
 
 ## Server rendering
@@ -250,7 +258,8 @@ and `--slides-easing`. The hooks are the `slides`, `slides-viewport`,
 
 The foundation's checks, a boundary test for the core, a packed-consumer check
 covering both packages and `style.css`, a Node server-rendering and hydration
-test, and Playwright in Chromium and a mobile profile (S014).
+test, and Playwright in Chromium, a mobile profile, Firefox and WebKit (G019 in
+[the repository's decisions](../decisions.md)).
 
 ## Status
 

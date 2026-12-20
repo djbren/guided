@@ -12,7 +12,7 @@ withDefaults(
 const context = inject(slideDeckContext, null);
 if (!context)
   throw new Error("<SlideControls> must be placed inside <SlideDeck>.");
-const { state, viewportId, request } = context;
+const { state, viewportId, positionText, request } = context;
 </script>
 
 <template>
@@ -26,9 +26,8 @@ const { state, viewportId, request } = context;
     >
       {{ previousLabel }}
     </button>
-    <span class="slides-position"
-      >{{ state.position }} of {{ state.count }}</span
-    >
+    <!-- "1 of 3" keeps its order in a right-to-left page. -->
+    <span class="slides-position" dir="auto">{{ positionText }}</span>
     <button
       type="button"
       class="slides-next"

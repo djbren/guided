@@ -59,3 +59,38 @@ it("announces the current slide", () => {
   expect(announcement(deck.getState())).toBe("Slide 2 of 2: Beta");
   expect(announcement(createSlideDeck({ slides: [] }).getState())).toBe("");
 });
+
+it("uses the host's words, and the default for any left out", () => {
+  const deck = createSlideDeck({ slides });
+  const messages = {
+    carousel: "carrousel",
+    position: (position: number, count: number) =>
+      `${String(position)} sur ${String(count)}`,
+  };
+  const state = deck.getState();
+  expect(
+    rootAttributes(state, { label: "Galerie", transition: "fade", messages })[
+      "aria-roledescription"
+    ],
+  ).toBe("carrousel");
+  expect(slideAttributes(state, "b", messages)).toMatchObject({
+    "aria-roledescription": "slide",
+    "aria-label": "2 sur 2",
+  });
+  expect(announcement(state, messages)).toBe("Slide 1 of 2: Alpha");
+  expect(
+    announcement(state, {
+      announcement: (slide, position, count) =>
+        `${slide.label}, ${String(position)}/${String(count)}`,
+    }),
+  ).toBe("Alpha, 1/2");
+});
+
+it("marks a deck that reads right to left", () => {
+  const options = { label: "Gallery", transition: "slide" };
+  const state = createSlideDeck({ slides }).getState();
+  const reading = (rightToLeft: boolean) =>
+    rootAttributes(state, { ...options, rightToLeft })["data-slides-reading"];
+  expect(reading(true)).toBe("rtl");
+  expect(reading(false)).toBeUndefined();
+});

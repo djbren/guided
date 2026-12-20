@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
 import DraftProblem from "./DraftProblem.vue";
+import PendingNotice from "./PendingNotice.vue";
 import StepScreen from "./StepScreen.vue";
 import { useJourney } from "./journey";
 import { controlLabels, deckStyle, settings } from "./settings";
+import { messages } from "./words";
 
 const journey = useJourney();
 const { state, steps, answers, draftProblem } = journey;
@@ -20,6 +22,7 @@ const { state, steps, answers, draftProblem } = journey;
     label="Sign-up"
     :transition="settings.transition"
     :swipe="settings.swipe"
+    :messages="messages(settings.language)"
     :style="deckStyle()"
     @next="journey.next()"
     @previous="journey.back()"
@@ -48,8 +51,8 @@ const { state, steps, answers, draftProblem } = journey;
       </div>
     </template>
     <SlideControls v-bind="controlLabels()" />
-    <p class="saving" role="status">
-      {{ state.pending === "saving" ? "Saving…" : "" }}
+    <p class="saving">
+      <PendingNotice :pending="state.pending" @stop="journey.cancel()" />
     </p>
   </SlideDeck>
 </template>

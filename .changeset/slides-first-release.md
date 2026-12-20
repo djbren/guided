@@ -3,4 +3,4 @@
 "@guided-ui/slides-vue": minor
 ---
 
-First release: show slides one at a time, in order, with transitions, keyboard and swipe navigation, and right-to-left support.
+First release: show slides one at a time, in order, with transitions, keyboard and swipe navigation, right-to-left support, and words you can translate.

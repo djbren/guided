@@ -35,92 +35,113 @@
 
 /* fade */
 .slides[data-slides-transition="fade"]
-  .slides-slide[data-slides-phase="entering"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="entering"] {
   animation: slides-fade-in var(--slides-duration) var(--slides-easing) both;
 }
 
 .slides[data-slides-transition="fade"]
-  .slides-slide[data-slides-phase="leaving"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="leaving"] {
   animation: slides-fade-out var(--slides-duration) var(--slides-easing) both;
 }
 
 /* slide: forward travel enters from the right and leaves to the left. */
 .slides[data-slides-transition="slide"]
-  .slides-slide[data-slides-phase="entering"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="entering"] {
   animation: slides-enter-next var(--slides-duration) var(--slides-easing) both;
 }
 
 .slides[data-slides-transition="slide"]
-  .slides-slide[data-slides-phase="leaving"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="leaving"] {
   animation: slides-leave-next var(--slides-duration) var(--slides-easing) both;
 }
 
 .slides[data-slides-transition="slide"][data-direction="previous"]
-  .slides-slide[data-slides-phase="entering"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="entering"] {
   animation-name: slides-enter-previous;
 }
 
 .slides[data-slides-transition="slide"][data-direction="previous"]
-  .slides-slide[data-slides-phase="leaving"] {
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="leaving"] {
   animation-name: slides-leave-previous;
 }
 
-/* Right to left: the next slide enters from the left. */
-.slides[data-slides-transition="slide"]:dir(rtl)
-  .slides-slide[data-slides-phase="entering"] {
+/*
+ * Right to left: the next slide enters from the left. The adapter sets the
+ * attribute, because build tools rewrite :dir() into a list of languages.
+ */
+.slides[data-slides-transition="slide"][data-slides-reading="rtl"]
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="entering"] {
   animation-name: slides-enter-previous;
 }
 
-.slides[data-slides-transition="slide"]:dir(rtl)
-  .slides-slide[data-slides-phase="leaving"] {
+.slides[data-slides-transition="slide"][data-slides-reading="rtl"]
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="leaving"] {
   animation-name: slides-leave-previous;
 }
 
-.slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
-  .slides-slide[data-slides-phase="entering"] {
+.slides[data-slides-transition="slide"][data-direction="previous"][data-slides-reading="rtl"]
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="entering"] {
   animation-name: slides-enter-next;
 }
 
-.slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
-  .slides-slide[data-slides-phase="leaving"] {
+.slides[data-slides-transition="slide"][data-direction="previous"][data-slides-reading="rtl"]
+  > .slides-viewport
+  > .slides-slide[data-slides-phase="leaving"] {
   animation-name: slides-leave-next;
 }
 
 /*
- * Reduced motion: slide falls back to fade, and fade to none. The :dir() rules
- * stay separate: Chrome and Edge before 120 do not support it, and would drop
- * any rule that lists it.
+ * Reduced motion: slide falls back to fade, and fade to none.
  */
 @media (prefers-reduced-motion: reduce) {
   .slides[data-slides-transition="slide"]
-    .slides-slide[data-slides-phase="entering"],
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="entering"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
-    .slides-slide[data-slides-phase="entering"] {
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="entering"] {
     animation-name: slides-fade-in;
   }
 
-  .slides[data-slides-transition="slide"]:dir(rtl)
-    .slides-slide[data-slides-phase="entering"],
-  .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
-    .slides-slide[data-slides-phase="entering"] {
+  .slides[data-slides-transition="slide"][data-slides-reading="rtl"]
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="entering"],
+  .slides[data-slides-transition="slide"][data-direction="previous"][data-slides-reading="rtl"]
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="entering"] {
     animation-name: slides-fade-in;
   }
 
   .slides[data-slides-transition="slide"]
-    .slides-slide[data-slides-phase="leaving"],
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="leaving"],
   .slides[data-slides-transition="slide"][data-direction="previous"]
-    .slides-slide[data-slides-phase="leaving"] {
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="leaving"] {
     animation-name: slides-fade-out;
   }
 
-  .slides[data-slides-transition="slide"]:dir(rtl)
-    .slides-slide[data-slides-phase="leaving"],
-  .slides[data-slides-transition="slide"][data-direction="previous"]:dir(rtl)
-    .slides-slide[data-slides-phase="leaving"] {
+  .slides[data-slides-transition="slide"][data-slides-reading="rtl"]
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="leaving"],
+  .slides[data-slides-transition="slide"][data-direction="previous"][data-slides-reading="rtl"]
+    > .slides-viewport
+    > .slides-slide[data-slides-phase="leaving"] {
     animation-name: slides-fade-out;
   }
 
-  .slides[data-slides-transition="fade"] .slides-slide[data-slides-phase] {
+  .slides[data-slides-transition="fade"]
+    > .slides-viewport
+    > .slides-slide[data-slides-phase] {
     animation: none;
   }
 }

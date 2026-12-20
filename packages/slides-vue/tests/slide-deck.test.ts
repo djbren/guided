@@ -301,3 +301,110 @@ describe("<SlideControls>", () => {
     expect(wrapper.get(".slides-position").text()).toBe("2 of 3");
   });
 });
+
+describe("messages", () => {
+  it("replaces every fixed word, and follows changes", async () => {
+    const wrapper = render({
+      messages: {
+        carousel: "carrousel",
+        slide: "diapositive",
+        position: (position: number, count: number) =>
+          `${String(position)} sur ${String(count)}`,
+        announcement: (slide: { label: string }, position: number) =>
+          `Diapositive ${String(position)} : ${slide.label}`,
+      },
+    });
+    await next(wrapper);
+    expect(wrapper.get(".slides").attributes("aria-roledescription")).toBe(
+      "carrousel",
+    );
+    const entering = wrapper.get("[data-slides-phase=entering]");
+    expect(entering.attributes()).toMatchObject({
+      "aria-roledescription": "diapositive",
+      "aria-label": "2 sur 3",
+    });
+    expect(wrapper.get(".slides-position").text()).toBe("2 sur 3");
+    expect(wrapper.get(".slides-status").text()).toBe("Diapositive 2 : Beta");
+    await wrapper.setProps({ messages: {} });
+    expect(wrapper.get(".slides-position").text()).toBe("2 of 3");
+  });
+
+  it("keeps the position's own reading direction", () => {
+    expect(render().get(".slides-position").attributes("dir")).toBe("auto");
+  });
+});
+
+describe("a deck inside a deck", () => {
+  const nested = () =>
+    render(
+      { transition: "none" },
+      {
+        slide: () =>
+          h(
+            SlideDeck,
+            { slides, label: "Inner" },
+            {
+              slide: ({ slide }: { slide: { label: string } }) =>
+                h("button", `Inner ${slide.label}`),
+            },
+          ),
+      },
+    );
+  const at = (wrapper: ReturnType<typeof render>, label: string) =>
+    wrapper
+      .get(`[aria-label="${label}"] > .slides-viewport`)
+      .findAll("[data-slides-slide]")
+      .filter(
+        (slide) =>
+          slide.element.parentElement?.parentElement?.getAttribute(
+            "aria-label",
+          ) === label && slide.attributes("data-slides-phase") !== "leaving",
+      )
+      .map((slide) => slide.attributes("data-slides-slide"));
+
+  it("answers its own keys, and the outer deck stays", async () => {
+    const wrapper = nested();
+    await wrapper.get("button").trigger("keydown", { key: "ArrowRight" });
+    expect(at(wrapper, "Inner")).toEqual(["b"]);
+    expect(at(wrapper, "Gallery")).toEqual(["a"]);
+  });
+
+  it("answers its own swipes, and the outer deck stays", async () => {
+    const wrapper = nested();
+    const slide = wrapper.get(
+      '[aria-label="Inner"] > .slides-viewport > .slides-slide',
+    ).element;
+    for (const [type, clientX] of [
+      ["pointerdown", 200],
+      ["pointerup", 50],
+    ] as const)
+      slide.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerId: 1, clientX }),
+      );
+    await nextTick();
+    expect(at(wrapper, "Inner")).toEqual(["b"]);
+    expect(at(wrapper, "Gallery")).toEqual(["a"]);
+  });
+});
+
+it("leaves a key that something inside the slide has handled", async () => {
+  const wrapper = render(
+    {},
+    {
+      slide: ({ slide }: { slide: { label: string } }) =>
+        h(
+          "button",
+          {
+            onKeydown: (event: KeyboardEvent) => {
+              event.preventDefault();
+            },
+          },
+          slide.label,
+        ),
+    },
+  );
+  await wrapper
+    .get(".slides-slide button")
+    .trigger("keydown", { key: "ArrowRight" });
+  expect(shown(wrapper)).toEqual(["Alpha"]);
+});

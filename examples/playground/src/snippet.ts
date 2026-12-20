@@ -1,6 +1,7 @@
 /** The code for what is on screen, leaving out anything at its default. */
 import { controlLabels, defaults, settings } from "./settings";
 import type { ExampleId } from "./settings";
+import { messagesCode } from "./words";
 
 const quote = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
@@ -11,6 +12,7 @@ function deckProps(): string[] {
       ? ""
       : `transition="${settings.transition}"`,
     settings.swipe ? "" : ':swipe="false"',
+    settings.language === defaults.language ? "" : ':messages="messages"',
   ];
 }
 
@@ -47,10 +49,10 @@ function style(): string {
     : [];
   if (settings.transition === "zoom")
     blocks.push(`@media (prefers-reduced-motion: no-preference) {
-  [data-slides-transition="zoom"] [data-slides-phase="entering"] {
+  [data-slides-transition="zoom"] > * > [data-slides-phase="entering"] {
     animation: zoom-in var(--slides-duration) var(--slides-easing) both;
   }
-  [data-slides-transition="zoom"] [data-slides-phase="leaving"] {
+  [data-slides-transition="zoom"] > * > [data-slides-phase="leaving"] {
     animation: zoom-out var(--slides-duration) var(--slides-easing) both;
   }
 }
@@ -83,7 +85,7 @@ import { ${settings.controls ? "SlideControls, " : ""}SlideDeck } from "@guided-
 import "@guided-ui/slides-vue/style.css";
 import { slides } from "./slides"; // { id, label }[]
 
-const current = ref(slides[0]?.id ?? null);
+const current = ref(slides[0]?.id ?? null);${messagesCode(settings.language)}
 </script>
 
 <template>
@@ -94,7 +96,7 @@ ${open}
 </template>${style()}`;
 }
 
-function flowSetup(imports: string): string {
+function flowSetup(imports: string, words = ""): string {
   const days =
     settings.daysStep === "never"
       ? ""
@@ -113,6 +115,15 @@ function flowSetup(imports: string): string {
     return issues ? { valid: false, issues } : { valid: true };
   },`
     : "";
+  const limit = settings.timeLimit
+    ? `
+
+async function move() {
+  const timer = setTimeout(cancel, ${String(settings.timeLimit)});
+  await next(); // "cancelled" once the time is up
+  clearTimeout(timer);
+}`
+    : "";
   const draft = settings.draft
     ? `
 
@@ -129,7 +140,7 @@ import { reactive${settings.draft ? ", watch" : ""} } from "vue";
 import { useFlow } from "@guided-ui/flow-vue";
 ${imports}
 const answers = reactive({ name: "", role: "", days: [] });
-const { state, steps, next, back, goTo, canGoTo${settings.draft ? ", snapshot, restore" : ""} } = useFlow({
+const { state, steps, next, back, goTo, canGoTo${settings.timeLimit ? ", cancel" : ""}${settings.draft ? ", snapshot, restore" : ""} } = useFlow({
   id: "sign-up",
   revision: "${settings.revision}",
   steps: [
@@ -137,10 +148,13 @@ const { state, steps, next, back, goTo, canGoTo${settings.draft ? ", snapshot, r
     { id: "role", label: "How you will join" },${days}
     { id: "review", label: "Review" },
   ],${validate}
-  save: (stepId) => saveAnswers(stepId, answers),
-});${draft}
+  // The signal aborts when the move is cancelled.
+  save: (stepId, { signal }) => saveAnswers(stepId, answers, signal),
+});${limit}${words}${draft}
 </script>`;
 }
+
+const move = () => (settings.timeLimit ? "move()" : "next()");
 
 function flowCode(): string {
   return `${flowSetup("")}
@@ -153,7 +167,7 @@ function flowCode(): string {
       </button>
     </li>
   </ol>
-  <form @submit.prevent="next()">
+  <form @submit.prevent="${move()}">
     <MyStep v-if="state.current" :step="state.current" :answers="answers" />
     <p v-else>You are signed up.</p>
     <button type="button" :disabled="!state.canBack" @click="back()">Back</button>
@@ -170,18 +184,21 @@ function togetherCode(): string {
     ':can-previous="state.canBack"',
     'label="Sign-up"',
     ...deckProps(),
-    '@next="next()"',
+    `@next="${move()}"`,
     '@previous="back()"',
     '@go="goTo"',
   ]);
-  return `${flowSetup(`import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
+  return `${flowSetup(
+    `import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
 import "@guided-ui/slides-vue/style.css";
-`)}
+`,
+    messagesCode(settings.language),
+  )}
 
 <template>
 ${open}
     <template #slide="{ slide }">
-      <MyStep :step="slide.id" :answers="answers" @finish="next()" />
+      <MyStep :step="slide.id" :answers="answers" @finish="${move()}" />
     </template>
     <template #empty>You are signed up.</template>
 ${controls()}
@@ -191,6 +208,7 @@ ${controls()}
 
 export function snippet(example: ExampleId): string {
   if (example === "flow") return flowCode();
-  if (example === "together") return togetherCode();
+  // The stress journey is wired the same way, with many more steps.
+  if (example === "together" || example === "stress") return togetherCode();
   return slidesCode(example);
 }

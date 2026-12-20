@@ -351,6 +351,39 @@ class Busy implements fc.AsyncCommand<Model, Real> {
   toString = () => "calls while validating";
 }
 
+/** Cancels a held callback; its late result must change nothing. */
+class Cancel implements fc.AsyncCommand<Model, Real> {
+  constructor(readonly phase: "validating" | "saving") {}
+  check = (model: Readonly<Model>) => !model.disposed;
+  async run(_model: Model, real: Real): Promise<void> {
+    const { flow, host } = real;
+    const held = deferred<{ valid: true }>();
+    const hold = () => held.promise;
+    const copy = createFlow({
+      ...identity,
+      steps: host.ids.map((id) => ({ id, eligible: () => applies(host, id) })),
+      ...(this.phase === "validating"
+        ? { validate: hold }
+        : { save: () => hold().then(() => undefined) }),
+    });
+    expect(copy.restore(flow.snapshot()).status).toBe("restored");
+    if (copy.getState().canNext) {
+      const before = copy.getState();
+      const running = copy.next();
+      expect(copy.getState().pending).toBe(this.phase);
+      expect(copy.cancel()).toEqual({ status: "cancelled" });
+      expect(copy.getState()).toEqual(before);
+      held.resolve({ valid: true });
+      expect(await running).toEqual({ status: "cancelled" });
+      await settle();
+      expect(copy.getState()).toEqual(before);
+      checkState(host, copy.getState());
+    }
+    copy.dispose();
+  }
+  toString = () => `cancel() while ${this.phase}`;
+}
+
 class Dispose implements fc.AsyncCommand<Model, Real> {
   check = () => true;
   async run(model: Model, real: Real): Promise<void> {
@@ -404,6 +437,9 @@ const commands = fc.commands(
       )
       .map(([current, done]) => new Restore(current, done)),
     fc.constant(new Busy()),
+    fc
+      .constantFrom("validating" as const, "saving" as const)
+      .map((phase) => new Cancel(phase)),
     fc.constant(new Dispose()),
   ],
   { maxCommands: 40 },
