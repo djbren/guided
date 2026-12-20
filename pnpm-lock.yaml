@@ -249,29 +249,11 @@ importers:
         specifier: 3.3.14
         version: 3.3.14(typescript@6.0.3)
 
-  examples/flow:
+  examples/playground:
     dependencies:
       '@guided-ui/flow-vue':
         specifier: workspace:*
         version: link:../../packages/flow-vue
-      vue:
-        specifier: 3.5.46
-        version: 3.5.46(typescript@6.0.3)
-
-  examples/intake:
-    dependencies:
-      '@guided-ui/flow-vue':
-        specifier: workspace:*
-        version: link:../../packages/flow-vue
-      '@guided-ui/slides-vue':
-        specifier: workspace:*
-        version: link:../../packages/slides-vue
-      vue:
-        specifier: 3.5.46
-        version: 3.5.46(typescript@6.0.3)
-
-  examples/slides:
-    dependencies:
       '@guided-ui/slides-vue':
         specifier: workspace:*
         version: link:../../packages/slides-vue

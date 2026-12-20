@@ -1,0 +1,461 @@
+:root {
+  color-scheme: light dark;
+  --ground: #eef1ec;
+  --surface: #ffffff;
+  --ink: #1b2720;
+  --quiet: #56645b;
+  --line: #cdd5cd;
+  --accent: #1c6a4b;
+  --on-accent: #ffffff;
+  --problem: #a32020;
+  --drawer: 21rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #121814;
+    --surface: #1c2520;
+    --ink: #e7ede8;
+    --quiet: #a3b1a8;
+    --line: #38463d;
+    --accent: #82d3ab;
+    --on-accent: #0d1f16;
+    --problem: #ff9c93;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+}
+h1,
+h2,
+p,
+dl {
+  margin: 0;
+}
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+select,
+input[type="text"] {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.8rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--accent);
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hint,
+.quiet {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+/* Page: the drawer sits beside the example, never over it. */
+.page.with-drawer {
+  padding-inline-end: var(--drawer);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.bar h1 {
+  font-size: 1.125rem;
+}
+.bar nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.bar nav button {
+  background: none;
+  border-color: transparent;
+}
+.bar nav [aria-current] {
+  font-weight: 600;
+  background: var(--surface);
+  border-color: var(--line);
+}
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.about {
+  color: var(--quiet);
+}
+.stage {
+  margin: 1rem auto 2rem;
+}
+.stage.phone {
+  max-width: 24rem;
+}
+
+/* Examples */
+.scene {
+  margin: 0;
+}
+.scene svg {
+  display: block;
+  width: 100%;
+  border-radius: 0.75rem;
+}
+.scene figcaption {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+.card,
+.empty,
+.journey {
+  height: 100%;
+  min-height: 16rem;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.card,
+.journey form {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+.empty {
+  display: grid;
+  place-content: center;
+  color: var(--quiet);
+}
+.journey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.journey form {
+  flex: 1 1 16rem;
+}
+.progress {
+  display: grid;
+  flex: 0 1 12rem;
+  align-content: start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.progress li {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid var(--line);
+}
+.progress li:not(.upcoming) {
+  border-color: var(--accent);
+}
+.progress button {
+  padding-inline: 0.5rem;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+.progress button:disabled {
+  opacity: 1;
+  color: var(--quiet);
+}
+.progress .current button {
+  color: inherit;
+  font-weight: 600;
+}
+.step {
+  width: 100%;
+}
+.step label {
+  display: block;
+  padding: 0.25rem 0;
+}
+.answer input {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+}
+.step dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  max-width: 24rem;
+  padding: 0.4rem 0;
+}
+.step dl button {
+  grid-area: 1 / 2 / span 2;
+}
+.step dt {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.step dd {
+  margin: 0;
+}
+.problem {
+  min-height: 1.5rem;
+  color: var(--problem);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.saving {
+  min-height: 1.5rem;
+  text-align: center;
+}
+
+/* A custom transition: src/snippet.ts shows the same rules. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slides-transition="zoom"] [data-slides-phase="entering"] {
+    animation: zoom-in var(--slides-duration) var(--slides-easing) both;
+  }
+  [data-slides-transition="zoom"] [data-slides-phase="leaving"] {
+    animation: zoom-out var(--slides-duration) var(--slides-easing) both;
+  }
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes zoom-out {
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+/* Code and events */
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.panels header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+.panels h2 {
+  flex: 1;
+  font-size: 1rem;
+}
+pre,
+.events {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+pre {
+  max-height: 26rem;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.events {
+  padding: 0;
+  list-style: none;
+}
+.events li {
+  padding: 0.3rem 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Settings drawer */
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--drawer);
+  padding: 0 1.25rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-inline-start: 1px solid var(--line);
+}
+.drawer header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  background: var(--surface);
+}
+.drawer header h2 {
+  flex: 1;
+  font-size: 1.125rem;
+}
+.drawer legend {
+  padding: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  padding: 0.35rem 0;
+}
+.field input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+.field input[type="checkbox"] + label {
+  flex: 1;
+}
+.field select,
+.field input[type="text"],
+.field input[type="range"],
+.field .hint {
+  flex: 1 0 100%;
+  width: 100%;
+}
+.field .value {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 59.99rem) {
+  .page.with-drawer {
+    padding-inline-end: 0;
+    padding-block-end: 45vh;
+  }
+  .drawer {
+    inset-block: auto 0;
+    width: 100%;
+    height: 45vh;
+    border-block-start: 1px solid var(--line);
+    border-inline-start: 0;
+  }
+  .bar,
+  main {
+    padding-inline: 1rem;
+  }
+  .bar {
+    justify-content: space-between;
+  }
+  .bar nav {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    order: 1;
+    overflow-x: auto;
+  }
+  .bar nav button {
+    flex: none;
+    padding-inline: 0.6rem;
+  }
+  .stage {
+    scroll-margin-top: 0.75rem;
+  }
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The whole window: the example fills what the drawer leaves. */
+.page.window :is(h1, nav, .about, .panels) {
+  display: none;
+}
+.page.window .bar {
+  padding: 0;
+  border: 0;
+}
+.page.window .bar .primary {
+  position: fixed;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 1.5rem;
+  z-index: 1;
+}
+.page.window.with-drawer .bar .primary {
+  display: none;
+}
+.stage.window {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+}
+.with-drawer .stage.window {
+  right: var(--drawer);
+}
+.stage.window .slides {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
+.stage.window .scene {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.stage.window .scene svg {
+  height: 100%;
+}
+.stage.window .slides-slide {
+  min-height: 0;
+  overflow: auto;
+}
+@media (max-width: 59.99rem) {
+  .with-drawer .stage.window {
+    right: 0;
+    bottom: 45vh;
+  }
+}

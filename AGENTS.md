@@ -7,8 +7,8 @@ Guided holds two independent products as pnpm workspaces:
 - **Flow** guides a conditional journey of steps: the engine in
   `packages/flow` and the Vue adapter in `packages/flow-vue`.
 
-Demos are in `examples/` (`slides`, `flow`, and `intake`, where Flow drives
-Slides), with their browser tests in `e2e/`. Run scripts from the root.
+The demo is `examples/playground`, which shows both products with live settings
+and serves the pages the browser tests in `e2e/` use. Run scripts from the root.
 
 - Read the product's docs in `docs/slides/` or `docs/flow/` (usage, design,
   decisions) before changing its behaviour. The design and decisions

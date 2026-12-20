@@ -1,29 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Each example app runs on its own port and has its own browser tests.
-const apps = [
-  { name: "slides", port: 4174 },
-  { name: "flow", port: 4173 },
-  { name: "intake", port: 4175 },
-];
-
-const browsers = [
-  { name: "chromium", use: devices["Desktop Chrome"] },
-  { name: "mobile", use: { ...devices["Pixel 7"] } },
-];
+// The playground serves every page the browser tests use.
+const url = "http://127.0.0.1:4173";
 
 export default defineConfig({
-  use: { trace: "retain-on-failure" },
-  projects: apps.flatMap((app) =>
-    browsers.map((browser) => ({
-      name: `${app.name}-${browser.name}`,
-      testDir: `./e2e/${app.name}`,
-      use: { ...browser.use, baseURL: `http://127.0.0.1:${String(app.port)}` },
-    })),
-  ),
-  webServer: apps.map((app) => ({
-    command: `pnpm --dir examples/${app.name} run dev --port ${String(app.port)} --strictPort`,
-    url: `http://127.0.0.1:${String(app.port)}`,
+  testDir: "./e2e",
+  use: { baseURL: url, trace: "retain-on-failure" },
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "mobile", use: devices["Pixel 7"] },
+  ],
+  webServer: {
+    command: "pnpm run dev --port 4173 --strictPort",
+    url,
     reuseExistingServer: false,
-  })),
+  },
 });

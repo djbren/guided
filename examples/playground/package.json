@@ -1,0 +1,16 @@
+{
+  "name": "playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Examples of Slides and Flow with live settings.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@guided-ui/flow-vue": "workspace:*",
+    "@guided-ui/slides-vue": "workspace:*",
+    "vue": "3.5.46"
+  }
+}

@@ -1,0 +1,365 @@
+/** The playground's settings, the fields that edit them, and their URL form. */
+import { reactive, ref } from "vue";
+
+export const examples = [
+  {
+    id: "gallery",
+    title: "Gallery",
+    about: "Slides showing pictures. Use the buttons, arrow keys or a swipe.",
+  },
+  {
+    id: "cards",
+    title: "Cards",
+    about: "Slides showing written content instead of pictures.",
+  },
+  {
+    id: "flow",
+    title: "Flow",
+    about:
+      "Flow guiding a sign-up, with the screens and progress list drawn by the page.",
+  },
+  {
+    id: "together",
+    title: "Flow with Slides",
+    about: "The same sign-up, with Slides showing each of Flow's steps.",
+  },
+] as const;
+
+export type ExampleId = (typeof examples)[number]["id"];
+
+/** Where each package uses the default, the default here is the same. */
+export const defaults = {
+  transition: "fade",
+  duration: 300,
+  easing: "ease",
+  gap: 0.75,
+  count: 4,
+  loop: false,
+  canNext: true,
+  canPrevious: true,
+  swipe: true,
+  controls: true,
+  previousLabel: "Previous slide",
+  nextLabel: "Next slide",
+  validate: true,
+  daysStep: "volunteering",
+  saveDelay: 0,
+  saveFails: false,
+  draft: false,
+  revision: "1",
+  rtl: false,
+  width: "full",
+};
+
+export type Settings = typeof defaults;
+type KeysOf<T> = {
+  [K in keyof Settings]: Settings[K] extends T ? K : never;
+}[keyof Settings];
+
+interface FieldBase {
+  readonly label: string;
+  readonly hint?: string;
+  readonly examples: readonly ExampleId[];
+}
+export type Field = FieldBase &
+  (
+    | { readonly kind: "toggle"; readonly key: KeysOf<boolean> }
+    | { readonly kind: "text"; readonly key: KeysOf<string> }
+    | {
+        readonly kind: "range";
+        readonly key: KeysOf<number>;
+        readonly min: number;
+        readonly max: number;
+        readonly step: number;
+        readonly unit: string;
+      }
+    | {
+        readonly kind: "choice";
+        readonly key: KeysOf<string>;
+        readonly options: readonly {
+          readonly value: string;
+          readonly label: string;
+        }[];
+      }
+  );
+
+const all: readonly ExampleId[] = ["gallery", "cards", "flow", "together"];
+const slides: readonly ExampleId[] = ["gallery", "cards"];
+const decks: readonly ExampleId[] = ["gallery", "cards", "together"];
+const flows: readonly ExampleId[] = ["flow", "together"];
+
+export const groups: readonly {
+  readonly title: string;
+  readonly fields: readonly Field[];
+}[] = [
+  {
+    title: "Transition",
+    fields: [
+      {
+        kind: "choice",
+        key: "transition",
+        label: "Transition",
+        hint: "Zoom is this page's own CSS, to show a custom transition.",
+        examples: decks,
+        options: [
+          { value: "fade", label: "Fade" },
+          { value: "slide", label: "Slide" },
+          { value: "none", label: "None" },
+          { value: "zoom", label: "Zoom (custom)" },
+        ],
+      },
+      {
+        kind: "range",
+        key: "duration",
+        label: "Duration",
+        examples: decks,
+        min: 100,
+        max: 2000,
+        step: 100,
+        unit: "ms",
+      },
+      {
+        kind: "choice",
+        key: "easing",
+        label: "Easing",
+        examples: decks,
+        options: [
+          { value: "ease", label: "Ease" },
+          { value: "linear", label: "Linear" },
+          { value: "ease-in-out", label: "Ease in and out" },
+          { value: "cubic-bezier(0.34, 1.56, 0.64, 1)", label: "Overshoot" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Moving",
+    fields: [
+      {
+        kind: "range",
+        key: "count",
+        label: "Number of slides",
+        hint: "With 0, the empty slot shows.",
+        examples: slides,
+        min: 0,
+        max: 6,
+        step: 1,
+        unit: "",
+      },
+      {
+        kind: "toggle",
+        key: "loop",
+        label: "Loop from last to first",
+        examples: slides,
+      },
+      {
+        kind: "toggle",
+        key: "canNext",
+        label: "Allow next",
+        examples: slides,
+      },
+      {
+        kind: "toggle",
+        key: "canPrevious",
+        label: "Allow previous",
+        examples: slides,
+      },
+      {
+        kind: "toggle",
+        key: "swipe",
+        label: "Allow swipes",
+        examples: decks,
+      },
+    ],
+  },
+  {
+    title: "Controls",
+    fields: [
+      {
+        kind: "toggle",
+        key: "controls",
+        label: "Show the controls",
+        hint: "Arrow keys and swipes work without them.",
+        examples: slides,
+      },
+      {
+        kind: "text",
+        key: "previousLabel",
+        label: "Previous button",
+        examples: decks,
+      },
+      {
+        kind: "text",
+        key: "nextLabel",
+        label: "Next button",
+        examples: decks,
+      },
+      {
+        kind: "range",
+        key: "gap",
+        label: "Gap",
+        examples: decks,
+        min: 0,
+        max: 3,
+        step: 0.25,
+        unit: "rem",
+      },
+    ],
+  },
+  {
+    title: "Steps",
+    fields: [
+      {
+        kind: "toggle",
+        key: "validate",
+        label: "Check answers before moving on",
+        examples: flows,
+      },
+      {
+        kind: "choice",
+        key: "daysStep",
+        label: "Ask for volunteering days",
+        hint: "Changes which steps apply, even partway through.",
+        examples: flows,
+        options: [
+          { value: "volunteering", label: "Only when volunteering" },
+          { value: "always", label: "Always" },
+          { value: "never", label: "Never" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Saving",
+    fields: [
+      {
+        kind: "range",
+        key: "saveDelay",
+        label: "Time to save",
+        examples: flows,
+        min: 0,
+        max: 3000,
+        step: 250,
+        unit: "ms",
+      },
+      {
+        kind: "toggle",
+        key: "saveFails",
+        label: "Make saving fail",
+        examples: flows,
+      },
+      {
+        kind: "toggle",
+        key: "draft",
+        label: "Keep a draft in this browser",
+        hint: "Reload the page, or switch between the two Flow examples, to resume.",
+        examples: flows,
+      },
+      {
+        kind: "choice",
+        key: "revision",
+        label: "Version of the questions",
+        hint: "Restarts the sign-up. A draft from the other version is refused.",
+        examples: flows,
+        options: [
+          { value: "1", label: "First" },
+          { value: "2", label: "Second" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Page",
+    fields: [
+      {
+        kind: "toggle",
+        key: "rtl",
+        label: "Right to left",
+        examples: all,
+      },
+      {
+        kind: "choice",
+        key: "width",
+        label: "Width",
+        examples: all,
+        options: [
+          { value: "full", label: "Full" },
+          { value: "phone", label: "Phone" },
+          { value: "window", label: "Whole window" },
+        ],
+      },
+    ],
+  },
+];
+
+/** Reads a field's value from the address, or undefined when it is not valid. */
+function parse(
+  field: Field,
+  text: string,
+): string | number | boolean | undefined {
+  switch (field.kind) {
+    case "toggle":
+      return text === "true" ? true : text === "false" ? false : undefined;
+    case "text":
+      return text;
+    case "choice":
+      return field.options.some((option) => option.value === text)
+        ? text
+        : undefined;
+    case "range": {
+      const value = text.trim() === "" ? NaN : Number(text);
+      const steps = (value - field.min) / field.step;
+      return value >= field.min && value <= field.max && Number.isInteger(steps)
+        ? value
+        : undefined;
+    }
+  }
+}
+
+function read(search: string): { example: ExampleId; settings: Settings } {
+  const params = new URLSearchParams(search);
+  const changes: Record<string, string | number | boolean> = {};
+  for (const field of groups.flatMap((group) => group.fields)) {
+    const text = params.get(field.key);
+    const value = text === null ? undefined : parse(field, text);
+    if (value !== undefined) changes[field.key] = value;
+  }
+  return {
+    example:
+      examples.find(({ id }) => id === params.get("example"))?.id ?? "gallery",
+    settings: { ...defaults, ...changes },
+  };
+}
+
+const start = read(location.search);
+export const example = ref<ExampleId>(start.example);
+export const settings = reactive<Settings>(start.settings);
+
+/** The address for the present setup; settings at their default are left out. */
+export function address(): string {
+  const params = new URLSearchParams({ example: example.value });
+  for (const key of Object.keys(defaults) as (keyof Settings)[])
+    if (settings[key] !== defaults[key]) params.set(key, String(settings[key]));
+  return `?${params.toString()}`;
+}
+
+export function reset(): void {
+  Object.assign(settings, defaults);
+}
+
+/** A blank label would leave a button without a name. */
+export function controlLabels(): { previousLabel: string; nextLabel: string } {
+  return {
+    previousLabel: settings.previousLabel.trim() || defaults.previousLabel,
+    nextLabel: settings.nextLabel.trim() || defaults.nextLabel,
+  };
+}
+
+/** The stylesheet's custom properties, set on the deck itself. */
+export function deckStyle(): Record<string, string> {
+  return {
+    "--slides-duration": `${String(settings.duration)}ms`,
+    "--slides-easing": settings.easing,
+    "--slides-gap": `${String(settings.gap)}rem`,
+  };
+}

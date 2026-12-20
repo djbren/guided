@@ -21,9 +21,7 @@
     "build": "pnpm -r run build",
     "test:package": "node scripts/verify-slides.mjs && node scripts/verify-flow.mjs",
     "test:browser": "playwright test",
-    "dev:slides": "pnpm --dir examples/slides run dev",
-    "dev:flow": "pnpm --dir examples/flow run dev",
-    "dev:intake": "pnpm --dir examples/intake run dev",
+    "dev": "pnpm --dir examples/playground run dev",
     "check": "pnpm run format:check && pnpm run lint && pnpm run types && pnpm test && pnpm run build && pnpm run test:package && pnpm run test:browser",
     "audit": "pnpm audit --audit-level=low"
   },

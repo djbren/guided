@@ -14,8 +14,8 @@ nothing.
 
 ## What works today
 
-The engine and the Vue adapter are implemented and tested, and two fictional
-demos use them: a project brief builder and an equipment setup guide. The
+The engine and the Vue adapter are implemented and tested, and the
+playground uses them for a fictional sign-up. The
 behaviour is specified in [design.md](design.md) and the decisions
 behind it are in [decisions.md](decisions.md).
 
@@ -150,11 +150,11 @@ Neither package depends on the other.
 - `@guided-ui/flow-vue` (`packages/flow-vue`): the Vue adapter. It includes the
   engine and re-exports its types; Vue 3.5.2 or later is a peer dependency.
 
-## Demos
+## Demo
 
-`pnpm dev:flow` serves both demos: the brief builder at `/` and the equipment
-guide at `/equipment.html`. They live in the private `examples/flow` workspace and
-save drafts only in the browser.
+`pnpm dev` serves the [playground](../../examples/playground/README.md), where a
+fictional sign-up uses Flow with its own screens and with Slides. Settings
+change its steps, checks, saving and draft live. Drafts stay in the browser.
 
 ## Run the checks
 
@@ -165,7 +165,7 @@ pnpm check
 ```
 
 `check` runs formatting, lint, type checks, unit tests, the build of both
-packages and the demos, a packed consumer check and the browser tests in
+packages and the playground, a packed consumer check and the browser tests in
 Chromium and a mobile profile. It may create build output but never fixes source or updates
 the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.

@@ -15,8 +15,9 @@ slot can render.
 
 The first version's components work: `<SlideDeck>` and `<SlideControls>`, the
 `none`, `fade` and `slide` transitions, keys and swipes, the carousel
-accessibility pattern and server rendering. `pnpm dev:slides` serves two demos: an
-image gallery and a content deck. The behaviour is specified in
+accessibility pattern and server rendering. `pnpm dev` serves the
+[playground](../../examples/playground/README.md): an image gallery and written
+cards, with settings that apply live. The behaviour is specified in
 [design.md](design.md) and the decisions behind it are in
 [decisions.md](decisions.md).
 
@@ -111,9 +112,9 @@ pnpm check
 ```
 
 `check` runs formatting, lint, type checks, unit tests, the build of both
-packages and the demos, a packed consumer check and the browser tests in
+packages and the playground, a packed consumer check and the browser tests in
 Chromium and a mobile profile. It may create build output but never fixes source or updates
 the lockfile. `format` and `lint:fix` write fixes. `audit` checks dependencies
 over the network and is separate from `check`.
 
-`pnpm dev:slides` serves the demos.
+`pnpm dev` serves the playground.

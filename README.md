@@ -10,7 +10,7 @@ Headless building blocks for step-by-step interfaces.
 | [`@guided-ui/flow-vue`](packages/flow-vue)     | `useFlow` for Vue                                                                     |
 
 Slides and Flow do not depend on each other. Flow can drive Slides through
-its props and events, as the intake example shows.
+its props and events, as the playground shows.
 
 Early development: minor versions may include breaking changes. Licence: MIT, see [LICENSE](LICENSE).
 
@@ -29,8 +29,6 @@ both.
 
 ```sh
 pnpm install
-pnpm dev:slides   # Slides demos
-pnpm dev:flow     # Flow demos
-pnpm dev:intake   # Flow driving Slides
+pnpm dev          # the playground: examples of both, with live settings
 pnpm check        # format, lint, types, tests, build, packed packages, browser tests
 ```
