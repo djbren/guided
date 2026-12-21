@@ -21,6 +21,7 @@ Early development: minor versions may include breaking changes. Licence: MIT, se
 - Flow: [usage](docs/flow/README.md), [design](docs/flow/design.md),
   [decisions](docs/flow/decisions.md)
 - Decisions about the repository as a whole: [docs/decisions.md](docs/decisions.md)
+- Releasing a new version: [docs/releasing.md](docs/releasing.md)
 
 ## Develop
 

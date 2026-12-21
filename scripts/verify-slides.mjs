@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { checkTreeShaking } from "./tree-shaking.mjs";
 
 /**
  * Packs both Slides packages and installs them into a clean npm consumer.
@@ -74,7 +75,7 @@ try {
   });
   /** @param {string} directory */
   async function manifest(directory) {
-    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
+    /** @type {{ name: string, version: string, sideEffects?: unknown, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
     const parsed = JSON.parse(
       await readFile(join(directory, "package.json"), "utf8"),
     );
@@ -256,8 +257,20 @@ void createSlideDeck;`,
       throw new Error(`${pkg} JavaScript refers to CSS.`);
   }
 
+  // Only the stylesheets have side effects: a bundler drops unused code but
+  // keeps an imported style.css.
+  await checkTreeShaking(temp, {
+    manifests: await Promise.all(
+      [core.name, adapter.name].map((pkg) =>
+        manifest(join(temp, "node_modules", pkg)),
+      ),
+    ),
+    expected: { [core.name]: ["*.css"], [adapter.name]: ["*.css"] },
+    styles: [`${adapter.name}/style.css`],
+  });
+
   console.log(
-    "Packed contents, the core without Vue, and the Vue package (runtime and types) passed.",
+    "Packed contents, the core without Vue, the Vue package (runtime and types) and tree shaking passed.",
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

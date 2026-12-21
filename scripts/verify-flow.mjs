@@ -2,6 +2,7 @@ import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { checkTreeShaking } from "./tree-shaking.mjs";
 
 /**
  * Packs both Flow packages and installs them into a clean npm consumer.
@@ -66,7 +67,7 @@ try {
   });
   /** @param {string} directory */
   async function manifest(directory) {
-    /** @type {{ name: string, version: string, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
+    /** @type {{ name: string, version: string, sideEffects?: unknown, dependencies?: Record<string, string>, devDependencies?: Record<string, string>, peerDependencies?: Record<string, string> }} */
     const parsed = JSON.parse(
       await readFile(join(directory, "package.json"), "utf8"),
     );
@@ -211,8 +212,18 @@ void outcome;`,
     typecheck("vue.ts", "ES2023,DOM");
   }
 
+  // Neither package has side effects, so a bundler drops what goes unused.
+  await checkTreeShaking(temp, {
+    manifests: await Promise.all(
+      [core.name, adapter.name].map((pkg) =>
+        manifest(join(temp, "node_modules", pkg)),
+      ),
+    ),
+    expected: { [core.name]: false, [adapter.name]: false },
+  });
+
   console.log(
-    "Packed contents, the engine without Vue, and the Vue adapter (runtime and types) passed.",
+    "Packed contents, the engine without Vue, the Vue adapter (runtime and types) and tree shaking passed.",
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

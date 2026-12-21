@@ -26,6 +26,9 @@
     "style.css",
     "README.md"
   ],
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
