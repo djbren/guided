@@ -33,3 +33,6 @@ pnpm install
 pnpm dev          # the playground: examples of both, with live settings
 pnpm check        # format, lint, types, tests, build, packed packages, browser tests
 ```
+
+To report a bug or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); for
+security problems, [SECURITY.md](SECURITY.md).

@@ -17,6 +17,7 @@
     "url": "git+https://github.com/djbren/guided.git",
     "directory": "packages/slides"
   },
+  "bugs": "https://github.com/djbren/guided/issues",
   "publishConfig": {
     "access": "public"
   },

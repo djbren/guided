@@ -1,0 +1,23 @@
+name: Idea
+description: A feature or change you would like in Slides or Flow.
+body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options:
+        - Slides
+        - Flow
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The problem, not only the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea

@@ -18,6 +18,7 @@
     "url": "git+https://github.com/djbren/guided.git",
     "directory": "packages/flow"
   },
+  "bugs": "https://github.com/djbren/guided/issues",
   "publishConfig": {
     "access": "public"
   },

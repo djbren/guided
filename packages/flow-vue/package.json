@@ -19,6 +19,7 @@
     "url": "git+https://github.com/djbren/guided.git",
     "directory": "packages/flow-vue"
   },
+  "bugs": "https://github.com/djbren/guided/issues",
   "publishConfig": {
     "access": "public"
   },
