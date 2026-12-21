@@ -19,9 +19,11 @@ TypeScript 5.4 or later.
 ## Example
 
 ```ts
-import { announcement, createSlideDeck } from "@guided-ui/slides";
+import { createSlideDeckController } from "@guided-ui/slides";
 
-const deck = createSlideDeck({
+const deck = createSlideDeckController({
+  id: "gallery",
+  label: "Gallery",
   slides: [
     { id: "harbour", label: "Harbour at dawn" },
     { id: "meadow", label: "Meadow in summer" },
@@ -29,14 +31,16 @@ const deck = createSlideDeck({
 });
 
 deck.subscribe(() => {
-  console.log(announcement(deck.getState()));
+  console.log(deck.getView().announcement);
 });
 
-deck.next(); // "Slide 2 of 2: Meadow in summer"
+deck.request({ type: "next" }); // "Slide 2 of 2: Meadow in summer"
 ```
 
-The core renders nothing. It also exports helpers for what an adapter needs:
-accessibility attributes, keys and swipes, and waiting for a transition to end.
+The core renders nothing. Its controller holds everything a framework package
+shares: requests, announcements, focus, keys and swipes, and waiting for a
+transition to end. A package renders the controller's view. `createSlideDeck`
+is the state alone, with no page.
 
 ## Documentation
 

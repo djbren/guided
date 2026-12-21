@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
 import { mount } from "@vue/test-utils";
 import { SlideDeck, SlideControls } from "../src/index.js";
 
@@ -337,6 +337,14 @@ describe("messages", () => {
     expect(wrapper.get(".slides-position").text()).toBe("2 of 3");
     expect(wrapper.get("button.slides-previous").text()).toBe("Previous slide");
     expect(wrapper.get("button.slides-next").text()).toBe("Next slide");
+  });
+
+  it("follows words changed in place", async () => {
+    const messages = reactive<{ next?: string }>({});
+    const wrapper = render({ messages });
+    messages.next = "Onward";
+    await nextTick();
+    expect(wrapper.get("button.slides-next").text()).toBe("Onward");
   });
 
   it("keeps the default for a button label left out", () => {

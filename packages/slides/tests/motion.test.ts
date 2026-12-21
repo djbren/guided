@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { settleAfterMotion } from "../src/index.js";
+// Internal: the controller settles after motion.
+import { settleAfterMotion } from "../src/motion.js";
 
 /** A slide with transitions set as longhands, which happy-dom computes. */
 function slide(duration = "", delay = ""): HTMLElement {

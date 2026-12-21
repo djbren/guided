@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { attachInput, createSlideDeck } from "../src/index.js";
+// Internal: the controller attaches input.
+import { attachInput } from "../src/input.js";
+import { createSlideDeck } from "../src/index.js";
 import type { SlideDeckRequest } from "../src/index.js";
 
 const slides = [

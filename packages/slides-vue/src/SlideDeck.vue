@@ -1,32 +1,16 @@
 <script setup lang="ts">
 import {
   computed,
-  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
   ref,
-  shallowReadonly,
   shallowRef,
   useId,
   watch,
 } from "vue";
-import {
-  announcement as announce,
-  attachInput,
-  createSlideDeck,
-  readsRightToLeft,
-  defaultMessages,
-  rootAttributes,
-  settleAfterMotion,
-  slideAttributes,
-  slidePhase,
-} from "@guided-ui/slides";
-import type {
-  Slide,
-  SlideDeckMessages,
-  SlideDeckRequest,
-} from "@guided-ui/slides";
+import { createSlideDeckController } from "@guided-ui/slides";
+import type { Slide, SlideDeckMessages } from "@guided-ui/slides";
 import { slideDeckContext } from "./context.js";
 
 const props = withDefaults(
@@ -61,184 +45,110 @@ const emit = defineEmits<{
   "update:current": [id: string];
 }>();
 
-const deck = createSlideDeck({
-  slides: props.slides,
-  ...(props.current === undefined ? {} : { current: props.current }),
-  loop: props.loop,
-  canNext: props.canNext,
-  canPrevious: props.canPrevious,
+// The controller holds every rule; this component only connects it to Vue
+// and renders its view (G023).
+const controller = createSlideDeckController({
+  ...props,
+  id: useId(),
+  onRequest: (input, target) => {
+    if (input.type === "go") emit("go", input.id);
+    else if (input.type === "next") emit("next");
+    else emit("previous");
+    emit("update:current", target);
+  },
 });
-const state = shallowRef(deck.getState());
-const unsubscribe = deck.subscribe(() => {
-  state.value = deck.getState();
+const view = shallowRef(controller.getView());
+const unsubscribe = controller.subscribe(() => {
+  view.value = controller.getView();
 });
-const bound = computed(() => props.current !== undefined);
-const id = useId();
-const viewportId = `${id}-viewport`;
-const root = ref<HTMLElement>();
-const viewport = ref<HTMLElement>();
-const announcement = ref("");
-/** Read at each move, so the transition follows a direction that changes. */
-const rightToLeft = ref(false);
-/** The last request the user made, until its target is shown. */
-let requested: SlideDeckRequest & { readonly target: string } = {
-  type: "go",
-  id: "",
-  target: "",
-};
-let mounted = false;
-let cancelMotion: (() => void) | undefined;
-let detachInput: (() => void) | undefined;
-
 watch(
-  () => [props.slides, props.loop, props.canNext, props.canPrevious] as const,
-  ([slides, loop, canNext, canPrevious]) => {
-    deck.configure({ slides, loop, canNext, canPrevious });
+  () => ({ ...props }),
+  (now) => {
+    controller.configure(now);
   },
   { deep: true },
 );
+// After Vue has updated the page.
 watch(
-  () => props.current,
-  (value) => {
-    if (value === undefined || value === deck.getState().current) return;
-    const { type, target } = requested;
-    const moved =
-      value !== null &&
-      (target === value && type !== "go" ? deck[type]() : deck.show(value));
-    if (!moved) deck.configure({ current: value });
+  view,
+  () => {
+    controller.rendered();
   },
+  { flush: "post" },
 );
 
-/** This deck's slides with an attribute, not those of a deck inside one. */
-function own(attribute: string): Element[] {
-  return [...(viewport.value?.children ?? [])].filter((slide) =>
-    slide.hasAttribute(attribute),
-  );
-}
+const root = ref<HTMLElement>();
+const viewport = ref<HTMLElement>();
+let detach: (() => void) | undefined;
 
-/** Handles a request from the controls, keys or a swipe. */
-function request(input: SlideDeckRequest): void {
-  const target = deck.request(input);
-  if (target === null) return;
-  requested = { ...input, target };
-  if (input.type === "go") emit("go", input.id);
-  else if (input.type === "next") emit("next");
-  else emit("previous");
-  emit("update:current", target);
-  if (bound.value) return;
-  if (input.type === "go") deck.go(input.id);
-  else deck[input.type]();
-}
-
-watch(state, (now, before) => {
-  if (now.current !== requested.target || now.current === before.current)
-    return;
-  requested = { type: "go", id: "", target: "" };
-  announcement.value = announce(now, props.messages);
-});
-
-watch(
-  () => state.value.phase === "moving" && state.value.current,
-  async (moving) => {
-    cancelMotion?.();
-    cancelMotion = undefined;
-    if (!moving || !mounted) return;
-    if (root.value) rightToLeft.value = readsRightToLeft(root.value);
-    // Before rendering, while the outgoing slide is still focusable: browsers
-    // drop focus from an element as soon as it becomes inert.
-    const outgoing = own("data-slides-slide").find(
-      (slide) =>
-        slide.getAttribute("data-slides-slide") === state.value.leaving,
-    );
-    const rescue = outgoing?.contains(document.activeElement) ?? false;
-    await nextTick();
-    if (rescue) viewport.value?.focus({ preventScroll: true });
-    cancelMotion = settleAfterMotion(own("data-slides-phase"), () => {
-      cancelMotion = undefined;
-      deck.settle();
-    });
-  },
-);
-
-const visible = computed(() => {
-  const { slides, current, leaving, validity } = state.value;
-  if (validity !== "valid") return [];
-  return slides.filter((slide) => slide.id === leaving || slide.id === current);
-});
-function position(slideId: string): number {
-  return state.value.slides.findIndex((slide) => slide.id === slideId) + 1;
-}
-
-const words = computed(() => ({ ...defaultMessages, ...props.messages }));
 provide(slideDeckContext, {
-  state: shallowReadonly(state),
-  viewportId,
-  request,
-  messages: words,
-  positionText: computed(() =>
-    words.value.position(state.value.position, state.value.count),
-  ),
+  state: computed(() => view.value.state),
+  viewportId: view.value.viewportId,
+  request: controller.request,
+  messages: computed(() => view.value.messages),
+  positionText: computed(() => view.value.positionText),
 });
 onMounted(() => {
-  mounted = true;
-  if (root.value)
-    detachInput = attachInput(root.value, {
-      getState: deck.getState,
-      request,
-      swipe: () => props.swipe,
-    });
+  if (!root.value || !viewport.value) return;
+  detach = controller.attach(root.value, viewport.value);
+  // The page is rendered now: settles a move that began before mounting.
+  controller.rendered();
 });
 onBeforeUnmount(() => {
-  detachInput?.();
-  cancelMotion?.();
+  detach?.();
   unsubscribe();
-  deck.dispose();
+  controller.dispose();
 });
 </script>
 
 <template>
   <section
-    :id="id"
+    :id="view.rootId"
     ref="root"
     class="slides"
-    v-bind="rootAttributes(state, { label, transition, messages, rightToLeft })"
+    v-bind="view.rootAttributes"
   >
-    <div :id="viewportId" ref="viewport" class="slides-viewport" tabindex="-1">
-      <template v-if="state.validity === 'valid'">
+    <div
+      :id="view.viewportId"
+      ref="viewport"
+      class="slides-viewport"
+      tabindex="-1"
+    >
+      <template v-if="view.state.validity === 'valid'">
         <div
-          v-for="slide in visible"
-          :key="slide.id"
+          v-for="shown in view.slides"
+          :key="shown.slide.id"
           class="slides-slide"
-          v-bind="slideAttributes(state, slide.id, messages)"
+          v-bind="shown.attributes"
         >
           <slot
-            v-if="$slots[slide.id]"
-            :name="slide.id"
-            :slide="slide"
-            :position="position(slide.id)"
-            :count="state.count"
-            :phase="slidePhase(state, slide.id)"
+            v-if="$slots[shown.slide.id]"
+            :name="shown.slide.id"
+            :slide="shown.slide"
+            :position="shown.position"
+            :count="shown.count"
+            :phase="shown.phase"
           />
           <slot
             v-else
             name="slide"
-            :slide="slide"
-            :position="position(slide.id)"
-            :count="state.count"
-            :phase="slidePhase(state, slide.id)"
+            :slide="shown.slide"
+            :position="shown.position"
+            :count="shown.count"
+            :phase="shown.phase"
           />
         </div>
       </template>
       <slot
         v-else
         name="empty"
-        :validity="state.validity"
-        :diagnostics="state.diagnostics"
+        :validity="view.state.validity"
+        :diagnostics="view.state.diagnostics"
       />
     </div>
     <slot />
     <div class="slides-status" aria-live="polite" aria-atomic="true">
-      {{ announcement }}
+      {{ view.announcement }}
     </div>
   </section>
 </template>

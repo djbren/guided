@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
+// `announcement` is internal: the controller announces through its view.
+import { announcement } from "../src/attributes.js";
 import {
-  announcement,
   createSlideDeck,
   defaultMessages,
   rootAttributes,

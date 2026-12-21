@@ -1,10 +1,14 @@
 /** Slides' framework-neutral core. Nothing here imports a framework. */
+export { createSlideDeckController } from "./controller.js";
+export type {
+  SlideDeckController,
+  SlideDeckControllerOptions,
+  SlideDeckControllerProps,
+  SlideDeckView,
+  SlideDeckViewSlide,
+} from "./controller.js";
 export { createSlideDeck } from "./slide-deck.js";
-export { settleAfterMotion } from "./motion.js";
-export { attachInput, readsRightToLeft, swipeThreshold } from "./input.js";
-export type { SlideDeckInputOptions } from "./input.js";
 export {
-  announcement,
   defaultMessages,
   rootAttributes,
   slideAttributes,

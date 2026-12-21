@@ -191,6 +191,33 @@ Slides follows the WAI-ARIA carousel pattern (S011):
 - The core provides attribute builders for the root, viewport and slides, so
   every framework package renders the same markup.
 
+## Core controller
+
+`createSlideDeckController` holds every rule a framework package would
+otherwise repeat (G023, S044): who owns the current slide, moving in the
+direction the user asked, announcing only the user's moves, rescuing focus,
+reading the direction, keys and swipes, and settling after motion.
+
+- **In:** the adapter passes all its props to `configure` at every change; the
+  controller applies only what changed, the deck's options before `current`.
+  `current` undefined means the deck owns it.
+- **Out:** `onRequest(request, target)` for each move the user asks for, which
+  the adapter turns into its framework's events.
+- **The page:** `attach(root, viewport)` starts keys and swipes and returns a
+  `detach`; attaching again works. The adapter calls `rendered()` after each
+  update to the page. Whether to rescue focus and the reading direction are
+  decided when a move starts, before rendering; focus moves and the wait for
+  the transition starts in `rendered()`. With nothing attached, as on a
+  server, the controller still works and touches no page.
+- **The view:** one immutable object from `getView()`, with `subscribe`,
+  replaced only when something visible changes: the state, the root and
+  viewport IDs from the adapter's `id`, the root attributes, the slides on
+  screen with their position, count, phase and attributes, the merged words,
+  the position text and the announcement.
+- **Exports:** the controller, `createSlideDeck` for state with no page, the
+  attribute builders, `slidePhase`, `defaultMessages` and the types. Input,
+  motion and announcement helpers are internal.
+
 ## Vue package
 
 ### `<SlideDeck>`
