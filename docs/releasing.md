@@ -69,7 +69,11 @@ first version is a placeholder the owner publishes by hand, with 2FA:
 1. In an empty folder, write a `package.json` with the package's `name`,
    `"version": "0.0.0"`, `"license": "MIT"`, the `repository` from the real
    manifest and `"description": "Placeholder; use 0.1.0 or later."`, and a
-   `README.md` that says the same. Run `npm publish --access public`.
+   `README.md` that says the same. Run `npm publish --access public`, then
+   check that `npm access get status <package>` says `public`. An
+   organisation's packages can start private, and npm then answers 404 to
+   everyone outside it; `npm access set status=public <package>` fixes that.
+   npm also adds a public `0.0.0-stage` version to a new package.
 2. On the package's settings page on npmjs.com, add a trusted publisher for
    GitHub Actions: user `djbren`, repository `guided`, workflow `publish.yml`,
    environment `npm`, and allow `npm publish`. Every field is case-sensitive.
@@ -79,6 +83,7 @@ first version is a placeholder the owner publishes by hand, with 2FA:
    script finds on npm and skips, so the first real version is the one
    Changesets sets.
 4. Once the release is verified, run
-   `npm deprecate <package>@0.0.0 "Placeholder; use a later version."`, and
+   `npm deprecate <package>@0.0.0 "Placeholder; use a later version."` and the
+   same for `<package>@0.0.0-stage`, and
    under **Publishing access** choose "Require two-factor authentication and
    disallow tokens". Trusted publishing keeps working.
