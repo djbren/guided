@@ -39,7 +39,7 @@ export function rootAttributes(
     readonly label: string;
     readonly transition: string;
     readonly messages?: Partial<SlideDeckMessages> | undefined;
-    /** From `readsRightToLeft`, read at each move; `slide` mirrors with it. */
+    /** Whether the deck reads right to left, at this move; `slide` mirrors with it. */
     readonly rightToLeft?: boolean;
   },
 ): SlideDeckAttributes {

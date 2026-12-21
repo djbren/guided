@@ -192,11 +192,12 @@ void components;`,
   );
   await writeFile(
     join(temp, "vue-types.ts"),
-    `import type { Slide, SlideDeckState } from ${entry};
+    `import type { Slide, SlideDeckMessages, SlidePhase, SlideDeckValidity } from ${entry};
 const slide: Slide = { id: "a", label: "A" };
-const state: SlideDeckState | undefined = undefined;
-void slide;
-void state;`,
+const next: SlideDeckMessages["next"] = "Next";
+const phase: SlidePhase = "idle";
+const validity: SlideDeckValidity = "valid";
+void [slide, next, phase, validity];`,
   );
   // The lowest Vue the peer range allows, then the pinned one.
   for (const version of [lowest, pinned]) {

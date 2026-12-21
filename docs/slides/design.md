@@ -20,7 +20,9 @@ recorded in [decisions.md](decisions.md).
   `style.css`. It imports nothing outside itself (S019, S020).
 - `@guided-ui/slides-vue` (`packages/slides-vue`): the `<SlideDeck>` and
   `<SlideControls>` components. It depends on exactly the same core version,
-  re-exports the core's types and `style.css`, and has Vue 3.5.2 or later as a peer.
+  re-exports the core types its props, events and slots use (`Slide`,
+  `SlideDeckMessages`, `SlidePhase` and `SlideDeckValidity`, S046) and
+  `style.css`, and has Vue 3.5.2 or later as a peer.
 - JavaScript never imports or injects CSS (S020). Vue is the only framework
   in the first version (S023).
 
@@ -193,8 +195,9 @@ Slides follows the WAI-ARIA carousel pattern (S011):
   `carousel`, `slide`, `position(position, count)`,
   `announcement(slide, position, count)`, and the button labels `previous` and
   `next`. Any left out stay English (S039, S043).
-- The core provides attribute builders for the root, viewport and slides, so
-  every framework package renders the same markup.
+- The core builds the attributes for the root, viewport and slides, so every
+  framework package renders the same markup. They reach adapters through the
+  controller's view; the builders themselves are internal (S046).
 
 ## Core controller
 
@@ -219,9 +222,9 @@ reading the direction, keys and swipes, and settling after motion.
   viewport IDs from the adapter's `id`, the root attributes, the slides on
   screen with their position, count, phase and attributes, the merged words,
   the position text and the announcement.
-- **Exports:** the controller, `createSlideDeck` for state with no page, the
-  attribute builders, `slidePhase`, `defaultMessages` and the types. Input,
-  motion and announcement helpers are internal.
+- **Exports:** the controller, `createSlideDeck` for state with no page,
+  `defaultMessages` and the types (S046). The attribute builders, `slidePhase`,
+  and the input, motion and announcement helpers are internal.
 
 ## Vue package
 

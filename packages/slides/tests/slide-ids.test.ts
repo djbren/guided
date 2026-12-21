@@ -4,11 +4,8 @@
  * type checks run these; at run time they only exercise the calls.
  */
 import { describe, expectTypeOf, it } from "vitest";
-import {
-  createSlideDeck,
-  createSlideDeckController,
-  slideAttributes,
-} from "../src/index.js";
+import { slideAttributes } from "../src/attributes.js";
+import { createSlideDeck, createSlideDeckController } from "../src/index.js";
 import type {
   Slide,
   SlideDeckController,

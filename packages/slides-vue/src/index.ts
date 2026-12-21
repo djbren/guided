@@ -8,22 +8,11 @@
 export { default as SlideDeck } from "./SlideDeck.vue";
 export { default as SlideControls } from "./SlideControls.vue";
 export type { SlideDeckEmptyScope, SlideScope } from "./types.js";
+// Only the core types this package's props, events and slots use (S046); the
+// store's and state's types come with the core.
 export type {
-  SlideDeckDirection,
-  SlideDeckEmptyState,
-  SlideDeckIdleState,
-  SlideDeckInvalidCurrentState,
-  SlideDeckInvalidSlidesState,
-  SlideDeckMessages,
-  SlideDeckMovingState,
-  SlideDeckOptions,
-  SlideDeckAttributes,
-  SlideDeckPhase,
-  SlideDeckRequest,
-  SlidePhase,
   Slide,
-  SlideDeckState,
-  SlideDeckStore,
+  SlideDeckMessages,
   SlideDeckValidity,
-  SlideDeckValidState,
+  SlidePhase,
 } from "@guided-ui/slides";

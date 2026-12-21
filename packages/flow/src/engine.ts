@@ -138,7 +138,6 @@ function startRun(): Run {
   };
 }
 
-/** Creates a journey over fixed, ordered steps. */
 /**
  * Starts a journey. Step IDs are inferred from inline steps, so a mistyped ID
  * fails to compile; steps built at run time give `string`.

@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
-// `announcement` is internal: the controller announces through its view.
-import { announcement } from "../src/attributes.js";
+// The builders are internal: the controller renders through its view (S046).
 import {
-  createSlideDeck,
+  announcement,
   defaultMessages,
   rootAttributes,
   slideAttributes,
   slidePhase,
-} from "../src/index.js";
+} from "../src/attributes.js";
+import { createSlideDeck } from "../src/index.js";
 
 const slides = [
   { id: "a", label: "Alpha" },
