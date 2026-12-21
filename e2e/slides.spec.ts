@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { animationOf, finishTransitions, holdTransitions } from "./motion.js";
 
 const slides = (page: Page) => page.locator(".slides-slide");
 const shown = (page: Page) =>
   page.locator(".slides-slide:not([data-slides-phase=leaving]) h2");
+// Tests that read a phase hold the transition first, so the read never races
+// its end, then finish it (motion.ts).
 const animation = (page: Page, phase: string) =>
-  page
-    .locator(`.slides-slide[data-slides-phase=${phase}]`)
-    .evaluate((element) => getComputedStyle(element).animationName);
+  animationOf(page.locator(`.slides-slide[data-slides-phase=${phase}]`));
+const finish = (page: Page) => finishTransitions(page.locator(".slides"));
 const next = (page: Page) =>
   page.getByRole("button", { name: "Next slide" }).click();
 
@@ -15,12 +17,14 @@ test("fade runs both slides together, then unmounts the outgoing one", async ({
   page,
 }) => {
   await page.goto("/harness.html?transition=fade");
+  await holdTransitions(page);
   await expect(slides(page)).toHaveCount(1);
   // By keyboard: WebKit does not focus a button that is clicked.
   await page.getByRole("button", { name: "Next slide" }).focus();
   await page.keyboard.press("Enter");
   expect(await animation(page, "leaving")).toBe("slides-fade-out");
   expect(await animation(page, "entering")).toBe("slides-fade-in");
+  await finish(page);
   await expect(slides(page)).toHaveCount(1);
   await expect(shown(page)).toHaveText("Meadow");
   await expect(page.getByRole("button", { name: "Next slide" })).toBeFocused();
@@ -28,15 +32,18 @@ test("fade runs both slides together, then unmounts the outgoing one", async ({
 
 test("slide travels in the direction of the move", async ({ page }) => {
   await page.goto("/harness.html?transition=slide");
+  await holdTransitions(page);
   await next(page);
   await expect(page.locator(".slides")).toHaveAttribute(
     "data-direction",
     "next",
   );
   expect(await animation(page, "entering")).toBe("slides-enter-next");
+  await finish(page);
   await expect(slides(page)).toHaveCount(1);
   await page.getByRole("button", { name: "Previous slide" }).click();
   expect(await animation(page, "entering")).toBe("slides-enter-previous");
+  await finish(page);
   await expect(slides(page)).toHaveCount(1);
   await expect(page.locator(".slides")).not.toHaveAttribute("data-direction");
 });
@@ -46,8 +53,10 @@ test("reduced motion turns slide into fade and fade into none", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/harness.html?transition=slide");
+  await holdTransitions(page);
   await next(page);
   expect(await animation(page, "entering")).toBe("slides-fade-in");
+  await finish(page);
   await expect(slides(page)).toHaveCount(1);
   await page.goto("/harness.html?transition=fade");
   await next(page);
@@ -167,6 +176,7 @@ test.describe("right to left", () => {
     const viewport = await page.locator(".slides-viewport").boundingBox();
     if (!viewport) throw new Error("The viewport is not visible.");
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await holdTransitions(page);
     await next(page);
     const entering = page.locator(".slides-slide[data-slides-phase=entering]");
     // Hold the animation at its start to read where the slide comes from.
@@ -185,8 +195,10 @@ test.describe("right to left", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await holdTransitions(page);
     await next(page);
     expect(await animation(page, "entering")).toBe("slides-fade-in");
+    await finish(page);
     await expect(slides(page)).toHaveCount(1);
     await page.getByRole("button", { name: "Previous slide" }).click();
     expect(await animation(page, "entering")).toBe("slides-fade-in");

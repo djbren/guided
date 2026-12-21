@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { animationOf, finishTransitions, holdTransitions } from "./motion.js";
 
 const drawer = (page: Page) =>
   page.getByRole("complementary", { name: "Settings" });
@@ -384,6 +385,8 @@ test.describe("stress", () => {
 
   test("three decks move on their own", async ({ page }) => {
     await page.goto("/?example=stress&contentDelay=0&transition=none");
+    // The inner deck slides: hold its transition so the read cannot race it.
+    await holdTransitions(page);
     const next = page.getByRole("button", { name: "Next slide" });
     await next.click();
     await next.click();
@@ -392,10 +395,10 @@ test.describe("stress", () => {
     const second = page.getByRole("region", { name: "A second deck" });
     await inner.getByRole("button", { name: "Next inner slide" }).focus();
     await page.keyboard.press("ArrowRight");
-    const entering = inner.locator("[data-slides-phase=entering]");
     expect(
-      await entering.evaluate((slide) => getComputedStyle(slide).animationName),
+      await animationOf(inner.locator("[data-slides-phase=entering]")),
     ).toBe("slides-enter-next");
+    await finishTransitions(inner);
     await expect(inner.locator(".slides-position")).toHaveText("2 of 3");
     await expect(inner.locator(".slides-slide")).toHaveCount(1);
     await second.getByRole("button", { name: "Previous scene" }).click();
