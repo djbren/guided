@@ -5,9 +5,8 @@ on its own, and its core and Vue package move in lockstep (Changesets' fixed
 groups). The owner runs every step that changes `main`; the workflow only
 publishes.
 
-The first release also needs the history review done and the repository
-public, and the publish workflow added; the owner tracks those outside this
-repository.
+A package that is not on npm yet needs a placeholder and a trusted publisher
+first; see [A new package](#a-new-package).
 
 ## 1. Check
 
@@ -39,13 +38,16 @@ Run `pnpm check` again, then commit the versions and changelogs as
 
 ## 3. Publish
 
-Pushing a version commit starts the publish workflow. It runs the checks,
-publishes each package whose version is not on npm yet, with provenance and
-public access, through npm trusted publishing, and pushes a tag for each
-published version, such as `@guided-ui/slides@0.1.0`. No npm token is stored.
+Pushing a commit that changes a package's `package.json` to `main` starts the
+publish workflow, `.github/workflows/publish.yml` (G026). It runs `pnpm check`,
+then `scripts/publish.mjs`, which publishes each package whose version is not
+on npm yet and tags it, such as `@guided-ui/slides@0.1.0`; the workflow pushes
+the tags. pnpm packs each package, and the npm CLI publishes the tarball
+through trusted publishing, which adds provenance. No npm token is stored.
 
-If trusted publishing cannot be linked before a package exists, the owner
-publishes that package's first version by hand, then links the workflow.
+A version already on npm is skipped, so a failed run can be retried from the
+Actions tab with **Run workflow**. `node scripts/publish.mjs --dry-run` shows
+locally what would be published.
 
 ## 4. Verify
 
@@ -58,3 +60,25 @@ For each published package:
 
 The packed-consumer checks in `pnpm check` already prove the tarballs install
 and work, so no further smoke test is needed.
+
+## A new package
+
+npm links a trusted publisher only to a package that exists, so a package's
+first version is a placeholder the owner publishes by hand, with 2FA:
+
+1. In an empty folder, write a `package.json` with the package's `name`,
+   `"version": "0.0.0"`, `"license": "MIT"`, the `repository` from the real
+   manifest and `"description": "Placeholder; use 0.1.0 or later."`, and a
+   `README.md` that says the same. Run `npm publish --access public`.
+2. On the package's settings page on npmjs.com, add a trusted publisher for
+   GitHub Actions: user `djbren`, repository `guided`, workflow `publish.yml`,
+   environment `npm`, and allow `npm publish`. Every field is case-sensitive.
+   A new trusted publisher expires unless it publishes within two days, so add
+   it only when the release is ready.
+3. Release as above. The real manifest starts at `0.0.0`, which the publish
+   script finds on npm and skips, so the first real version is the one
+   Changesets sets.
+4. Once the release is verified, run
+   `npm deprecate <package>@0.0.0 "Placeholder; use a later version."`, and
+   under **Publishing access** choose "Require two-factor authentication and
+   disallow tokens". Trusted publishing keeps working.

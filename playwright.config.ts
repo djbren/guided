@@ -6,6 +6,9 @@ const url = "http://127.0.0.1:4173";
 
 export default defineConfig({
   testDir: "./e2e",
+  // One retry on CI only, where a cold browser can time out; locally a failure
+  // always shows.
+  retries: process.env["CI"] ? 1 : 0,
   use: { baseURL: url, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },

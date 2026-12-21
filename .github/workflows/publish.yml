@@ -1,0 +1,40 @@
+# Publishes every package whose version is not on npm yet, with provenance,
+# through npm trusted publishing; no npm token is stored (G026). The owner
+# versions with Changesets locally and pushes; see docs/releasing.md.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+    paths: ["packages/*/package.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Named in each package's trusted publisher on npm.
+    environment: npm
+    permissions:
+      contents: write # push the release tags
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node and pnpm at the versions in mise.toml.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm check
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm --version
+      - run: node scripts/publish.mjs
+      # Also after a later package fails, so a version that did publish keeps its
+      # tag; a rerun skips that version.
+      - if: ${{ !cancelled() }}
+        run: git push origin --tags
