@@ -1,5 +1,6 @@
 /** The playground's settings, the fields that edit them, and their URL form. */
 import { reactive, ref } from "vue";
+import type { SlideDeckMessages } from "@guided-ui/slides-vue";
 
 export const examples = [
   {
@@ -442,11 +443,18 @@ export function reset(): void {
   Object.assign(settings, defaults);
 }
 
-/** A blank label would leave a button without a name. */
-export function controlLabels(): { previousLabel: string; nextLabel: string } {
+/**
+ * The button labels changed in the settings, as messages. A blank or default
+ * label is left out, so the deck keeps its own word for it.
+ */
+export function controlLabels(): Partial<
+  Pick<SlideDeckMessages, "previous" | "next">
+> {
+  const previous = settings.previousLabel.trim();
+  const next = settings.nextLabel.trim();
   return {
-    previousLabel: settings.previousLabel.trim() || defaults.previousLabel,
-    nextLabel: settings.nextLabel.trim() || defaults.nextLabel,
+    ...(previous && previous !== defaults.previousLabel ? { previous } : {}),
+    ...(next && next !== defaults.nextLabel ? { next } : {}),
   };
 }
 

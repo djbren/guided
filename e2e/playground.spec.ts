@@ -63,6 +63,7 @@ test("settings apply at once and keep the shown slide", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Onward" })).toBeVisible();
   await expect(code(page)).toContainText('transition="zoom"');
   await expect(code(page)).toContainText("--slides-duration: 800ms;");
+  await expect(code(page)).toContainText('next: "Onward"');
   await drawer(page).getByRole("button", { name: "Reset" }).click();
   await expect(deck(page)).toHaveAttribute("data-slides-transition", "fade");
   await expect(code(page)).not.toContainText("--slides-duration");

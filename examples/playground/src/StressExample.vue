@@ -91,7 +91,7 @@ const side = scenes.map(({ id, label }) => ({ id, label }));
       label="Stress journey"
       :transition="settings.transition"
       :swipe="settings.swipe"
-      :messages="messages(settings.language)"
+      :messages="{ ...messages(settings.language), ...controlLabels() }"
       :style="deckStyle()"
       @next="next"
       @previous="back"
@@ -133,15 +133,16 @@ const side = scenes.map(({ id, label }) => ({ id, label }));
               :slides="inner"
               label="Deck inside a slide"
               transition="slide"
-              :messages="messages(settings.language)"
+              :messages="{
+                ...messages(settings.language),
+                previous: 'Previous inner slide',
+                next: 'Next inner slide',
+              }"
             >
               <template #slide="{ slide: card }">
                 <p class="inner">{{ card.label }}</p>
               </template>
-              <SlideControls
-                previous-label="Previous inner slide"
-                next-label="Next inner slide"
-              />
+              <SlideControls />
             </SlideDeck>
             <template v-else>
               <p v-for="at in paragraphs(slide.id)" :key="at">
@@ -157,7 +158,7 @@ const side = scenes.map(({ id, label }) => ({ id, label }));
           <button type="button" @click="back">Back</button>
         </div>
       </template>
-      <SlideControls v-bind="controlLabels()" />
+      <SlideControls />
     </SlideDeck>
     <div class="actions">
       <button
@@ -176,12 +177,16 @@ const side = scenes.map(({ id, label }) => ({ id, label }));
       label="A second deck"
       transition="slide"
       loop
-      :messages="messages(settings.language)"
+      :messages="{
+        ...messages(settings.language),
+        previous: 'Previous scene',
+        next: 'Next scene',
+      }"
     >
       <template #slide="{ slide }">
         <p class="inner">{{ slide.label }}</p>
       </template>
-      <SlideControls previous-label="Previous scene" next-label="Next scene" />
+      <SlideControls />
     </SlideDeck>
   </div>
 </template>

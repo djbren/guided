@@ -312,6 +312,8 @@ describe("messages", () => {
           `${String(position)} sur ${String(count)}`,
         announcement: (slide: { label: string }, position: number) =>
           `Diapositive ${String(position)} : ${slide.label}`,
+        previous: "Diapositive précédente",
+        next: "Diapositive suivante",
       },
     });
     await next(wrapper);
@@ -325,8 +327,44 @@ describe("messages", () => {
     });
     expect(wrapper.get(".slides-position").text()).toBe("2 sur 3");
     expect(wrapper.get(".slides-status").text()).toBe("Diapositive 2 : Beta");
+    expect(wrapper.get("button.slides-previous").text()).toBe(
+      "Diapositive précédente",
+    );
+    expect(wrapper.get("button.slides-next").text()).toBe(
+      "Diapositive suivante",
+    );
     await wrapper.setProps({ messages: {} });
     expect(wrapper.get(".slides-position").text()).toBe("2 of 3");
+    expect(wrapper.get("button.slides-previous").text()).toBe("Previous slide");
+    expect(wrapper.get("button.slides-next").text()).toBe("Next slide");
+  });
+
+  it("keeps the default for a button label left out", () => {
+    const wrapper = render({ messages: { next: "Onward" } });
+    expect(wrapper.get("button.slides-previous").text()).toBe("Previous slide");
+    expect(wrapper.get("button.slides-next").text()).toBe("Onward");
+  });
+
+  it("gives each deck's controls that deck's words", () => {
+    const wrapper = render(
+      { transition: "none", messages: { next: "Next scene" } },
+      {
+        slide: () =>
+          h(
+            SlideDeck,
+            { slides, label: "Inner", messages: { next: "Next photo" } },
+            {
+              slide: ({ slide }: { slide: { label: string } }) =>
+                h("p", slide.label),
+              default: () => h(SlideControls),
+            },
+          ),
+      },
+    );
+    const nextLabels = wrapper
+      .findAll("button.slides-next")
+      .map((button) => button.text());
+    expect(nextLabels).toEqual(["Next photo", "Next scene"]);
   });
 
   it("keeps the position's own reading direction", () => {

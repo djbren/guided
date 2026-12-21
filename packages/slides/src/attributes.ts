@@ -12,6 +12,8 @@ export const defaultMessages: SlideDeckMessages = Object.freeze({
     `${String(position)} of ${String(count)}`,
   announcement: (slide, position, count) =>
     `Slide ${String(position)} of ${String(count)}: ${slide.label}`,
+  previous: "Previous slide",
+  next: "Next slide",
 } satisfies SlideDeckMessages);
 
 /** Attributes to spread onto an element; undefined means omit. */

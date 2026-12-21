@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import {
   announcement,
   createSlideDeck,
+  defaultMessages,
   rootAttributes,
   slideAttributes,
   slidePhase,
@@ -58,6 +59,13 @@ it("announces the current slide", () => {
   const deck = createSlideDeck({ slides, current: "b" });
   expect(announcement(deck.getState())).toBe("Slide 2 of 2: Beta");
   expect(announcement(createSlideDeck({ slides: [] }).getState())).toBe("");
+});
+
+it("holds English words for the buttons", () => {
+  expect(defaultMessages).toMatchObject({
+    previous: "Previous slide",
+    next: "Next slide",
+  });
 });
 
 it("uses the host's words, and the default for any left out", () => {

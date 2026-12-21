@@ -22,6 +22,10 @@ export interface SlideDeckMessages {
     position: number,
     count: number,
   ) => string;
+  /** The button that moves back. Default "Previous slide". */
+  readonly previous: string;
+  /** The button that moves on. Default "Next slide". */
+  readonly next: string;
 }
 
 /** A move a control, key or swipe asks for. */

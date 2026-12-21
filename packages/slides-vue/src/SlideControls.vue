@@ -2,17 +2,10 @@
 import { inject } from "vue";
 import { slideDeckContext } from "./context.js";
 
-withDefaults(
-  defineProps<{
-    previousLabel?: string;
-    nextLabel?: string;
-  }>(),
-  { previousLabel: "Previous slide", nextLabel: "Next slide" },
-);
 const context = inject(slideDeckContext, null);
 if (!context)
   throw new Error("<SlideControls> must be placed inside <SlideDeck>.");
-const { state, viewportId, positionText, request } = context;
+const { state, viewportId, positionText, messages, request } = context;
 </script>
 
 <template>
@@ -24,7 +17,7 @@ const { state, viewportId, positionText, request } = context;
       :disabled="!state.canPrevious"
       @click="request({ type: 'previous' })"
     >
-      {{ previousLabel }}
+      {{ messages.previous }}
     </button>
     <!-- "1 of 3" keeps its order in a right-to-left page. -->
     <span class="slides-position" dir="auto">{{ positionText }}</span>
@@ -35,7 +28,7 @@ const { state, viewportId, positionText, request } = context;
       :disabled="!state.canNext"
       @click="request({ type: 'next' })"
     >
-      {{ nextLabel }}
+      {{ messages.next }}
     </button>
   </div>
 </template>

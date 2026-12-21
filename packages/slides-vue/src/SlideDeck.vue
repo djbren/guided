@@ -169,15 +169,14 @@ function position(slideId: string): number {
   return state.value.slides.findIndex((slide) => slide.id === slideId) + 1;
 }
 
+const words = computed(() => ({ ...defaultMessages, ...props.messages }));
 provide(slideDeckContext, {
   state: shallowReadonly(state),
   viewportId,
   request,
+  messages: words,
   positionText: computed(() =>
-    (props.messages?.position ?? defaultMessages.position)(
-      state.value.position,
-      state.value.count,
-    ),
+    words.value.position(state.value.position, state.value.count),
   ),
 });
 onMounted(() => {

@@ -3,16 +3,18 @@ import { controlLabels, defaults, settings } from "./settings";
 import type { ExampleId } from "./settings";
 import { messagesCode } from "./words";
 
-const quote = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+/** The messages code; the button labels count only where controls are shown. */
+function words(withControls: boolean): string {
+  return messagesCode(settings.language, withControls ? controlLabels() : {});
+}
 
-function deckProps(): string[] {
+function deckProps(messages: string): string[] {
   return [
     settings.transition === defaults.transition
       ? ""
       : `transition="${settings.transition}"`,
     settings.swipe ? "" : ':swipe="false"',
-    settings.language === defaults.language ? "" : ':messages="messages"',
+    messages ? ':messages="messages"' : "",
   ];
 }
 
@@ -21,16 +23,7 @@ function tag(name: string, attributes: readonly string[]): string {
   return [`  <${name}`, ...lines, "  >"].join("\n");
 }
 
-function controls(): string {
-  const { previousLabel, nextLabel } = controlLabels();
-  const labels = [
-    previousLabel === defaults.previousLabel
-      ? ""
-      : ` previous-label="${quote(previousLabel)}"`,
-    nextLabel === defaults.nextLabel ? "" : ` next-label="${quote(nextLabel)}"`,
-  ].join("");
-  return `    <SlideControls${labels} />`;
-}
+const controls = "    <SlideControls />";
 
 function style(): string {
   const properties = [
@@ -66,11 +59,12 @@ function style(): string {
 }
 
 function slidesCode(kind: "gallery" | "cards"): string {
+  const messages = words(settings.controls);
   const open = tag("SlideDeck", [
     'v-model:current="current"',
     ':slides="slides"',
     `label="${kind === "gallery" ? "Fictional landscapes" : "A fictional plan"}"`,
-    ...deckProps(),
+    ...deckProps(messages),
     settings.loop ? "loop" : "",
     settings.canNext ? "" : ':can-next="false"',
     settings.canPrevious ? "" : ':can-previous="false"',
@@ -85,13 +79,13 @@ import { ${settings.controls ? "SlideControls, " : ""}SlideDeck } from "@guided-
 import "@guided-ui/slides-vue/style.css";
 import { slides } from "./slides"; // { id, label }[]
 
-const current = ref(slides[0]?.id ?? null);${messagesCode(settings.language)}
+const current = ref(slides[0]?.id ?? null);${messages}
 </script>
 
 <template>
 ${open}
     <template #slide="{ slide }">${content}</template>
-    <template #empty>No slides to show.</template>${settings.controls ? `\n${controls()}` : ""}
+    <template #empty>No slides to show.</template>${settings.controls ? `\n${controls}` : ""}
   </SlideDeck>
 </template>${style()}`;
 }
@@ -177,13 +171,14 @@ function flowCode(): string {
 }
 
 function togetherCode(): string {
+  const messages = words(true);
   const open = tag("SlideDeck", [
     ':slides="steps"',
     ':current="state.current"',
     ':can-next="state.canNext"',
     ':can-previous="state.canBack"',
     'label="Sign-up"',
-    ...deckProps(),
+    ...deckProps(messages),
     `@next="${move()}"`,
     '@previous="back()"',
     '@go="goTo"',
@@ -192,7 +187,7 @@ function togetherCode(): string {
     `import { SlideControls, SlideDeck } from "@guided-ui/slides-vue";
 import "@guided-ui/slides-vue/style.css";
 `,
-    messagesCode(settings.language),
+    messages,
   )}
 
 <template>
@@ -201,7 +196,7 @@ ${open}
       <MyStep :step="slide.id" :answers="answers" @finish="${move()}" />
     </template>
     <template #empty>You are signed up.</template>
-${controls()}
+${controls}
   </SlideDeck>
 </template>${style()}`;
 }

@@ -57,8 +57,7 @@ const slides = [
   your own styled with
   `[data-slides-transition="name"] > * > [data-slides-phase]`. Reduced-motion preferences are respected.
 - **Words** Slides writes or has read aloud, such as "1 of 3", are English.
-  Replace any of them with `:messages`, and the buttons with `previous-label`
-  and `next-label` on `<SlideControls>`:
+  Replace any of them, including the buttons' labels, with `:messages`:
 
   ```ts
   const messages = {
@@ -67,6 +66,8 @@ const slides = [
     position: (position, count) => `${position} sur ${count}`,
     announcement: (slide, position, count) =>
       `Diapositive ${position} sur ${count} : ${slide.label}`,
+    previous: "Diapositive précédente",
+    next: "Diapositive suivante",
   };
   ```
 

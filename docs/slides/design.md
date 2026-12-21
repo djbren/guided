@@ -185,8 +185,9 @@ Slides follows the WAI-ARIA carousel pattern (S011):
 - Focus stays on the control used. If focus was inside the outgoing slide when
   it unmounts, it moves to the viewport without scrolling.
 - Every word Slides writes or has read aloud can be replaced with `messages`:
-  `carousel`, `slide`, `position(position, count)` and
-  `announcement(slide, position, count)`. Any left out stay English (S039).
+  `carousel`, `slide`, `position(position, count)`,
+  `announcement(slide, position, count)`, and the button labels `previous` and
+  `next`. Any left out stay English (S039, S043).
 - The core provides attribute builders for the root, viewport and slides, so
   every framework package renders the same markup.
 
@@ -229,8 +230,8 @@ request, plus `update:current` with the requested slide's ID.
 ### `<SlideControls>`
 
 Placed inside `<SlideDeck>`. It renders the previous and next buttons and an
-"n of m" status, using `previous-label` and `next-label` props that default to
-"Previous slide" and "Next slide". The status uses `messages.position` and has
+"n of m" status, using the deck's `messages.previous` and `messages.next`,
+"Previous slide" and "Next slide" by default. It takes no props. The status uses `messages.position` and has
 `dir="auto"`, so it keeps its order in a page that reads the other way. It sends requests through the surrounding
 `<SlideDeck>`, so it follows the same control rules.
 

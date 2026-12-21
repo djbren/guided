@@ -22,7 +22,7 @@ const { state, steps, answers, draftProblem } = journey;
     label="Sign-up"
     :transition="settings.transition"
     :swipe="settings.swipe"
-    :messages="messages(settings.language)"
+    :messages="{ ...messages(settings.language), ...controlLabels() }"
     :style="deckStyle()"
     @next="journey.next()"
     @previous="journey.back()"
@@ -50,7 +50,7 @@ const { state, steps, answers, draftProblem } = journey;
         <button type="button" @click="journey.startOver()">Start over</button>
       </div>
     </template>
-    <SlideControls v-bind="controlLabels()" />
+    <SlideControls />
     <p class="saving">
       <PendingNotice :pending="state.pending" @stop="journey.cancel()" />
     </p>

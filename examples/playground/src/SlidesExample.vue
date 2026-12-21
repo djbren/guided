@@ -39,7 +39,7 @@ const card = (id: string) => cards.find((entry) => entry.id === id);
     :can-next="settings.canNext"
     :can-previous="settings.canPrevious"
     :swipe="settings.swipe"
-    :messages="messages(settings.language)"
+    :messages="{ ...messages(settings.language), ...controlLabels() }"
     :style="deckStyle()"
     @next="record('next')"
     @previous="record('previous')"
@@ -76,6 +76,6 @@ const card = (id: string) => cards.find((entry) => entry.id === id);
     <template #empty>
       <p class="empty">No slides to show.</p>
     </template>
-    <SlideControls v-if="settings.controls" v-bind="controlLabels()" />
+    <SlideControls v-if="settings.controls" />
   </SlideDeck>
 </template>

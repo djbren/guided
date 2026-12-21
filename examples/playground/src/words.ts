@@ -37,15 +37,23 @@ export function messages(language: string): Partial<SlideDeckMessages> {
   };
 }
 
-export function messagesCode(language: string): string {
+/** The code for the messages: the language's words, then any button labels. */
+export function messagesCode(
+  language: string,
+  labels: Partial<Pick<SlideDeckMessages, "previous" | "next">> = {},
+): string {
   const words = languages[language];
-  if (!words) return "";
-  return `
-const messages = {
-  carousel: "${words.carousel}",
-  slide: "${words.slide}",
-  position: (at, count) => \`\${at} ${words.of} \${count}\`,
-  announcement: (slide, at, count) =>
-    \`${words.announced} \${at} ${words.of} \${count}: \${slide.label}\`,
-};`;
+  const lines = words
+    ? [
+        `  carousel: "${words.carousel}",`,
+        `  slide: "${words.slide}",`,
+        `  position: (at, count) => \`\${at} ${words.of} \${count}\`,`,
+        "  announcement: (slide, at, count) =>",
+        `    \`${words.announced} \${at} ${words.of} \${count}: \${slide.label}\`,`,
+      ]
+    : [];
+  if (labels.previous)
+    lines.push(`  previous: ${JSON.stringify(labels.previous)},`);
+  if (labels.next) lines.push(`  next: ${JSON.stringify(labels.next)},`);
+  return lines.length ? `\nconst messages = {\n${lines.join("\n")}\n};` : "";
 }
