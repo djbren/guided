@@ -1,6 +1,6 @@
 {
   "name": "@guided-ui/flow",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "description": "A framework-neutral engine for conditional, step-by-step journeys.",

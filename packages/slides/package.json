@@ -1,6 +1,6 @@
 {
   "name": "@guided-ui/slides",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "description": "Slides' framework-neutral core for showing slides in sequence, with transitions.",
