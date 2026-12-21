@@ -1,0 +1,43 @@
+# Weekly update proposals for the npm dependencies and the pinned actions
+# (G028). Security fixes come at once, without the schedule or the cooldown.
+# Node and pnpm are pinned in mise.toml and package.json and updated by hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    # The workspace root: one lockfile for every package.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Time for a broken release to be pulled or fixed before it is proposed.
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      # One pull request for every minor and patch update, so the compiler,
+      # lint and framework updates are checked together.
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      # Vue's packages move together, majors included; any other major gets
+      # a pull request of its own.
+      vue:
+        patterns: ["vue", "@vue/*"]
+    ignore:
+      # TypeScript beyond patches is the owner's decision; AGENTS.md names the
+      # supported compiler.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

@@ -87,3 +87,12 @@ first version is a placeholder the owner publishes by hand, with 2FA:
    same for `<package>@0.0.0-stage`, and
    under **Publishing access** choose "Require two-factor authentication and
    disallow tokens". Trusted publishing keeps working.
+
+## Dependencies
+
+Dependabot proposes updates every Monday and fixes for vulnerable
+dependencies at once (G028). Merge its pull requests once Check passes. It
+does not read `mise.toml`, so update Node and pnpm by hand: change `mise.toml`,
+`packageManager` and `engines` in the root `package.json` together, then run
+`pnpm check`. A TypeScript minor or major is the owner's decision, and changes
+the supported compiler named in `AGENTS.md`.
