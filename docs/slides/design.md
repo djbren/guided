@@ -28,6 +28,11 @@ recorded in [decisions.md](decisions.md).
 
 - A slide is declared as `{ id, label }` (`Slide`). IDs are exact,
   non-empty and unique; labels are non-blank accessible names (S005).
+- Slide IDs are checked by TypeScript (S045). `createSlideDeck`,
+  `createSlideDeckController` and `<SlideDeck>` infer them from the slides,
+  falling back to `string` for slides built at run time, and every type that
+  carries an ID takes them. `current` is checked against the IDs but never
+  widens them.
 - `slide`, `empty` and `default` are reserved IDs, because they are slot names
   in the Vue package.
 - Declarations are copied and frozen on every change. Invalid declarations
@@ -224,9 +229,9 @@ reading the direction, keys and swipes, and settling after motion.
 
 | Prop                       | Type                         | Notes                                                  |
 | -------------------------- | ---------------------------- | ------------------------------------------------------ |
-| `slides`                   | `Slide[]`                    | Required.                                              |
+| `slides`                   | `Slide<Id>[]`                | Required. `Id` is inferred from the slides.            |
 | `label`                    | `string`                     | Required, non-blank. Names the region.                 |
-| `current`                  | `string \| null`             | Optional; supports `v-model:current`.                  |
+| `current`                  | `Id \| null`                 | Optional; supports `v-model:current`.                  |
 | `transition`               | `string`                     | `none`, `fade` (default) or `slide`, or a custom name. |
 | `loop`                     | `boolean`                    | Default `false`.                                       |
 | `can-next`, `can-previous` | `boolean`                    | Default `true`. Further limit movement.                |
@@ -248,7 +253,7 @@ request, plus `update:current` with the requested slide's ID.
 
 - `#slide="{ slide, position, count, phase }"` renders every slide.
 - A named slot whose name is a slide's ID replaces `#slide` for that slide
-  (S005).
+  (S005). TypeScript knows these slots, so a misspelt one fails.
 - `#empty="{ validity, diagnostics }"` renders when there is nothing valid to
   show.
 - The default slot renders after the viewport, inside the root, which is

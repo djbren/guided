@@ -13,8 +13,13 @@ export interface SlideDeckContext {
   readonly positionText: Readonly<Ref<string>>;
   /** The deck's words, with the defaults for any the host left out. */
   readonly messages: Readonly<Ref<SlideDeckMessages>>;
-  /** Handles a request the user made, under the control rules. */
-  readonly request: (request: SlideDeckRequest) => void;
+  /**
+   * Handles a request the user made, under the control rules. The controls
+   * only move next and previous, so the deck's own IDs never reach here.
+   */
+  readonly request: (
+    request: Exclude<SlideDeckRequest, { readonly type: "go" }>,
+  ) => void;
 }
 
 export const slideDeckContext: InjectionKey<SlideDeckContext> =

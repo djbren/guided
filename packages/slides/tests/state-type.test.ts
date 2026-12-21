@@ -19,7 +19,9 @@ import type {
   SlideDeckValidState,
 } from "../src/index.js";
 
-const deck = createSlideDeck({ slides: [{ id: "a", label: "Alpha" }] });
+// Slides typed as plain `Slide[]`, so the state uses `string` IDs.
+const slides: Slide[] = [{ id: "a", label: "Alpha" }];
+const deck = createSlideDeck({ slides });
 
 describe("SlideDeckState", () => {
   it("is the union of its states", () => {

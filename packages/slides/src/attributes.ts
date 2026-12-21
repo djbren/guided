@@ -24,7 +24,10 @@ export type SlideDeckAttributes = Readonly<
 /** Per-slide phase: entering or leaving while moving, otherwise idle. */
 export type SlidePhase = "entering" | "leaving" | "idle";
 
-export function slidePhase(state: SlideDeckState, id: string): SlidePhase {
+export function slidePhase<Id extends string>(
+  state: SlideDeckState<Id>,
+  id: NoInfer<Id>,
+): SlidePhase {
   if (state.phase === "idle") return "idle";
   return id === state.leaving ? "leaving" : "entering";
 }
@@ -52,9 +55,9 @@ export function rootAttributes(
 }
 
 /** For a mounted slide: a group labelled with its position. */
-export function slideAttributes(
-  state: SlideDeckState,
-  id: string,
+export function slideAttributes<Id extends string>(
+  state: SlideDeckState<Id>,
+  id: NoInfer<Id>,
   messages: Partial<SlideDeckMessages> = {},
 ): SlideDeckAttributes {
   const words = { ...defaultMessages, ...messages };

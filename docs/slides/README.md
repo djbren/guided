@@ -50,6 +50,9 @@ const slides = [
 - **Content** comes from the `#slide` slot, which receives `slide`,
   `position`, `count` and `phase`. A slot named after a slide's ID replaces
   `#slide` for that slide. `#empty` renders when there are no valid slides.
+- **Slide IDs** are checked by TypeScript when the slides are written inline
+  or kept in a variable declared `as const`: a misspelt `current`, `go`
+  handler or ID slot fails to compile. Slides built at run time use `string`.
 - **Controls** go in the default slot. `<SlideControls>` renders previous and
   next buttons and an "n of m" status; Left, Right, Home, End and swipes work
   too.
@@ -101,7 +104,7 @@ A step engine such as Flow can own the position. Pass its current step as
   label="Application"
   @next="flow.next()"
   @previous="flow.back()"
-  @go="(id) => flow.goTo(id)"
+  @go="flow.goTo"
 >
   <template #slide="{ slide }"><StepForm :step="slide.id" /></template>
   <SlideControls />

@@ -78,8 +78,20 @@ function same(a: SlideDeckState, b: SlideDeckState): boolean {
   );
 }
 
-/** Creates a Slides over ordered slide declarations. */
-export function createSlideDeck(options: SlideDeckOptions): SlideDeckStore {
+/**
+ * Starts a deck. Slide IDs are inferred from slides declared inline or
+ * `as const`, so a mistyped ID fails to compile; slides built at run time give
+ * `string`.
+ */
+export function createSlideDeck<const Id extends string = string>(
+  options: SlideDeckOptions<Id>,
+): SlideDeckStore<Id> {
+  // The store only ever hands back the host's own IDs, so narrowing the
+  // string-typed store to `Id` is sound.
+  return createStore(options) as unknown as SlideDeckStore<Id>;
+}
+
+function createStore(options: SlideDeckOptions): SlideDeckStore {
   let declared = readSlides(options.slides);
   let current: string | null =
     options.current === undefined

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="const Id extends string">
 import {
   computed,
   onBeforeUnmount,
@@ -12,15 +12,17 @@ import {
 import { createSlideDeckController } from "@guided-ui/slides";
 import type { Slide, SlideDeckMessages } from "@guided-ui/slides";
 import { slideDeckContext } from "./context.js";
+import type { SlideDeckEmptyScope, SlideScope } from "./types.js";
 
 const props = withDefaults(
   defineProps<{
-    slides: readonly Slide[];
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments -- ESLint does not resolve the generic attribute's Id; vue-tsc does.
+    slides: readonly Slide<Id>[];
     /** Non-blank accessible name for the carousel region. */
     label: string;
     /** The shown slide. Bound, Slides only requests moves. */
     // eslint-disable-next-line vue/require-default-prop -- undefined means unbound.
-    current?: string | null;
+    current?: NoInfer<Id> | null;
     transition?: string;
     loop?: boolean;
     canNext?: boolean;
@@ -41,9 +43,24 @@ const props = withDefaults(
 const emit = defineEmits<{
   next: [];
   previous: [];
-  go: [id: string];
-  "update:current": [id: string];
+  go: [id: Id];
+  "update:current": [id: Id];
 }>();
+defineSlots<
+  {
+    /** Each slide's content, unless a slot named after its ID replaces it. */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments -- ESLint does not resolve the generic attribute's Id; vue-tsc does.
+    slide?: (scope: SlideScope<Id>) => unknown;
+    /** Shown when there are no valid slides. */
+    empty?: (scope: SlideDeckEmptyScope) => unknown;
+    /** After the viewport, inside the root: where <SlideControls> goes. */
+    default?: () => unknown;
+  } & {
+    /** One slide's content, in place of `#slide`. */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-arguments -- ESLint does not resolve the generic attribute's Id; vue-tsc does.
+    [Name in Id]?: (scope: SlideScope<Id>) => unknown;
+  }
+>();
 
 // The controller holds every rule; this component only connects it to Vue
 // and renders its view (G023).

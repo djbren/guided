@@ -23,16 +23,19 @@ import type {
   SlideDeckState,
 } from "./types.js";
 
-/** What a framework package passes in, all of it at every change. */
-export interface SlideDeckControllerProps {
-  readonly slides: readonly Slide[];
+/**
+ * What a framework package passes in, all of it at every change. `Id` is the
+ * union of the slide IDs, inferred like `createSlideDeck`'s.
+ */
+export interface SlideDeckControllerProps<Id extends string = string> {
+  readonly slides: readonly Slide<Id>[];
   /** Non-blank accessible name for the carousel region. */
   readonly label: string;
   /**
    * The shown slide when the host owns it; the deck then only asks to move.
    * Undefined means the deck owns it.
    */
-  readonly current?: string | null | undefined;
+  readonly current?: NoInfer<Id> | null | undefined;
   /** Default "fade". */
   readonly transition?: string | undefined;
   readonly loop?: boolean | undefined;
@@ -44,19 +47,24 @@ export interface SlideDeckControllerProps {
   readonly messages?: Partial<SlideDeckMessages> | undefined;
 }
 
-export interface SlideDeckControllerOptions extends SlideDeckControllerProps {
+export interface SlideDeckControllerOptions<
+  Id extends string = string,
+> extends SlideDeckControllerProps<Id> {
   /** Unique in the page; the root's ID, and the base of the viewport's. */
   readonly id: string;
   /**
    * A move the user asked for, with the slide it would show. The adapter
    * turns it into its framework's events.
    */
-  readonly onRequest?: (request: SlideDeckRequest, target: string) => void;
+  readonly onRequest?: (
+    request: SlideDeckRequest<NoInfer<Id>>,
+    target: NoInfer<Id>,
+  ) => void;
 }
 
 /** One slide on screen: the current one, and the outgoing one while moving. */
-export interface SlideDeckViewSlide {
-  readonly slide: Slide;
+export interface SlideDeckViewSlide<Id extends string = string> {
+  readonly slide: Slide<Id>;
   /** This slide's one-based position. */
   readonly position: number;
   readonly count: number;
@@ -65,13 +73,13 @@ export interface SlideDeckViewSlide {
 }
 
 /** Everything an adapter renders; replaced only when something visible changes. */
-export interface SlideDeckView {
-  readonly state: SlideDeckState;
+export interface SlideDeckView<Id extends string = string> {
+  readonly state: SlideDeckState<Id>;
   readonly rootId: string;
   readonly viewportId: string;
   readonly rootAttributes: SlideDeckAttributes;
   /** In declaration order. */
-  readonly slides: readonly SlideDeckViewSlide[];
+  readonly slides: readonly SlideDeckViewSlide<Id>[];
   /** The host's words over the defaults. */
   readonly messages: SlideDeckMessages;
   /** The visible position, such as "2 of 5". */
@@ -81,14 +89,14 @@ export interface SlideDeckView {
 }
 
 /** A running deck for a framework package. Methods are safe to destructure. */
-export interface SlideDeckController {
-  readonly getView: () => SlideDeckView;
+export interface SlideDeckController<Id extends string = string> {
+  readonly getView: () => SlideDeckView<Id>;
   /** Notifies synchronously after each change to the view. */
   readonly subscribe: (listener: () => void) => () => void;
   /** Takes every prop at each change; only what changed is applied. */
-  readonly configure: (props: SlideDeckControllerProps) => void;
+  readonly configure: (props: SlideDeckControllerProps<Id>) => void;
   /** A move the user asked for, from a control, key or swipe. */
-  readonly request: (request: SlideDeckRequest) => void;
+  readonly request: (request: SlideDeckRequest<Id>) => void;
   /**
    * Starts keys and swipes on the root and lets the controller manage focus
    * and motion in the viewport. Returns a function that stops both.
@@ -131,7 +139,21 @@ function copySlides(slides: readonly Slide[]): readonly Slide[] {
     : slides;
 }
 
-export function createSlideDeckController(
+/**
+ * Starts a deck for a framework package. Slide IDs are inferred from the
+ * slides, like `createSlideDeck`'s.
+ */
+export function createSlideDeckController<const Id extends string = string>(
+  options: SlideDeckControllerOptions<Id>,
+): SlideDeckController<Id> {
+  // The controller only ever hands back the host's own IDs, so narrowing the
+  // string-typed controller to `Id` is sound.
+  return createController(
+    options as unknown as SlideDeckControllerOptions,
+  ) as unknown as SlideDeckController<Id>;
+}
+
+function createController(
   options: SlideDeckControllerOptions,
 ): SlideDeckController {
   const { id, onRequest } = options;

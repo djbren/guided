@@ -78,8 +78,7 @@ const unsubscribe = flow.subscribe(() => render(flow.getState()));
 - One transition runs at a time; calls made meanwhile return `in-progress`.
 - Step IDs are checked by TypeScript: `goTo("emial")` fails to compile when
   the steps are written inline or kept in a variable declared `as const`. An
-  ID from outside, such as the address or Slides' `go` event, is a plain
-  string: check it against your steps, which narrows it for `goTo` and
+  ID from outside, such as the address, is a plain string: check it against your steps, which narrows it for `goTo` and
   `canGoTo` (both throw for an unknown ID):
 
   ```ts
@@ -176,13 +175,15 @@ and forward Slides' requests:
   label="Application"
   @next="flow.next()"
   @previous="flow.back()"
-  @go="(id) => flow.goTo(id)"
+  @go="flow.goTo"
 >
   <template #slide="{ slide }"><StepForm :step="slide.id" /></template>
 </SlideDeck>
 ```
 
-Neither package depends on the other.
+Slides' `go` event gives the deck's slide IDs, which are the journey's step
+IDs, so it connects to `goTo` without a check. Neither package depends on the
+other.
 
 ## Packages
 

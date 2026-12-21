@@ -83,12 +83,8 @@ export function useJourney() {
     problem.value = "";
     record(`back() → ${flow.back().status}`);
   }
-  // Slides' go event gives a plain string: check it against the journey's
-  // own steps before goTo, which takes only their IDs.
-  const isStep = (id: string): id is (typeof steps)[number]["id"] =>
-    steps.some((step) => step.id === id);
-  function goTo(stepId: string): void {
-    if (!isStep(stepId)) return;
+  // Slides' go event gives the deck's IDs, which are the journey's steps.
+  function goTo(stepId: (typeof steps)[number]["id"]): void {
     problem.value = "";
     record(`goTo("${stepId}") → ${flow.goTo(stepId).status}`);
   }
