@@ -186,10 +186,11 @@ if (!flow.state.value.disposed) throw new Error("Packed adapter did not dispose.
     `import { effectScope } from "vue";
 import { useFlow } from ${entry};
 import type { FlowNextOutcome, UseFlowReturn } from ${entry};
-const flow: UseFlowReturn | undefined = effectScope().run(() =>
+// Step IDs are inferred, so the journey's type names them.
+const flow: UseFlowReturn<"a"> | undefined = effectScope().run(() =>
   useFlow({ id: "check", revision: "1", steps: [{ id: "a", label: "A" }] }),
 );
-const outcome: Promise<FlowNextOutcome> | undefined = flow?.next();
+const outcome: Promise<FlowNextOutcome<"a">> | undefined = flow?.next();
 void outcome;`,
   );
   // The lowest Vue the peer range allows, then the pinned one.

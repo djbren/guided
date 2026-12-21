@@ -139,7 +139,19 @@ function startRun(): Run {
 }
 
 /** Creates a journey over fixed, ordered steps. */
-export function createFlow(options: FlowOptions): Flow {
+/**
+ * Starts a journey. Step IDs are inferred from inline steps, so a mistyped ID
+ * fails to compile; steps built at run time give `string`.
+ */
+export function createFlow<const Id extends string = string>(
+  options: FlowOptions<Id>,
+): Flow<Id> {
+  // The engine checks every ID at run time and only ever hands back the
+  // host's own IDs, so narrowing the string-typed engine to `Id` is sound.
+  return createEngine(options as unknown as FlowOptions) as unknown as Flow<Id>;
+}
+
+function createEngine(options: FlowOptions): Flow {
   requireText(options.id, "id");
   requireText(options.revision, "revision");
   const steps = copySteps(options.steps);

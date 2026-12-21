@@ -11,33 +11,37 @@ import { createFlow } from "@guided-ui/flow";
 import type { Flow, FlowOptions, FlowState, FlowStep } from "@guided-ui/flow";
 
 /** A step with the label a progress display needs. */
-export interface UseFlowStep extends FlowStep {
+export interface UseFlowStep<Id extends string = string> extends FlowStep<Id> {
   /** Non-blank accessible name for the step. */
   readonly label: string;
 }
 
-export interface UseFlowOptions extends Omit<FlowOptions, "steps"> {
-  readonly steps: readonly UseFlowStep[];
+/** `Id` is the union of the step IDs, inferred from inline steps. */
+export interface UseFlowOptions<Id extends string = string> extends Omit<
+  FlowOptions<Id>,
+  "steps"
+> {
+  readonly steps: readonly UseFlowStep<Id>[];
 }
 
 /** One entry in the progress display. */
-export interface UseFlowStepView {
-  readonly id: string;
+export interface UseFlowStepView<Id extends string = string> {
+  readonly id: Id;
   readonly label: string;
   readonly status: "done" | "current" | "upcoming";
 }
 
-export interface UseFlowReturn extends Pick<
-  Flow,
+export interface UseFlowReturn<Id extends string = string> extends Pick<
+  Flow<Id>,
   "next" | "cancel" | "back" | "goTo" | "canGoTo" | "snapshot" | "restore"
 > {
   /** The engine's state, replaced on every change. */
-  readonly state: Readonly<Ref<FlowState>>;
+  readonly state: Readonly<Ref<FlowState<Id>>>;
   /**
    * Steps for display: those currently eligible, re-evaluated reactively, plus
    * the current step. Display only: the current step changes only on a move.
    */
-  readonly steps: ComputedRef<readonly UseFlowStepView[]>;
+  readonly steps: ComputedRef<readonly UseFlowStepView<Id>[]>;
 }
 
 function labels(steps: unknown): ReadonlyMap<string, string> {
@@ -59,7 +63,9 @@ function labels(steps: unknown): ReadonlyMap<string, string> {
  *
  * @throws Error outside an active effect scope; TypeError for malformed steps.
  */
-export function useFlow(options: UseFlowOptions): UseFlowReturn {
+export function useFlow<const Id extends string = string>(
+  options: UseFlowOptions<Id>,
+): UseFlowReturn<Id> {
   if (!getCurrentScope())
     throw new Error("useFlow must be called inside a Vue effect scope.");
   const names = labels(options.steps);
@@ -77,7 +83,7 @@ export function useFlow(options: UseFlowOptions): UseFlowReturn {
     state.value = flow.getState();
   });
 
-  const display = computed<readonly UseFlowStepView[]>(() => {
+  const display = computed<readonly UseFlowStepView<Id>[]>(() => {
     const { current, completed } = state.value;
     return steps
       .filter(

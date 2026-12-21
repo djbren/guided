@@ -12,9 +12,12 @@ import type {
   FlowPending,
   FlowState,
   FlowStatus,
+  FlowStep,
 } from "../src/index.js";
 
-const flow = createFlow({ id: "journey", revision: "1", steps: [{ id: "a" }] });
+// Steps typed as plain `FlowStep[]`, so the state uses `string` IDs.
+const steps: FlowStep[] = [{ id: "a" }];
+const flow = createFlow({ id: "journey", revision: "1", steps });
 
 describe("FlowState", () => {
   it("is the union of its three states", () => {

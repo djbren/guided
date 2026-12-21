@@ -76,6 +76,21 @@ const unsubscribe = flow.subscribe(() => render(flow.getState()));
   clear completion for the steps after the destination. They return their
   outcome directly.
 - One transition runs at a time; calls made meanwhile return `in-progress`.
+- Step IDs are checked by TypeScript: `goTo("emial")` fails to compile when
+  the steps are written inline or kept in a variable declared `as const`. An
+  ID from outside, such as the address or Slides' `go` event, is a plain
+  string: check it against your steps, which narrows it for `goTo` and
+  `canGoTo` (both throw for an unknown ID):
+
+  ```ts
+  const isStep = (id: string): id is (typeof steps)[number]["id"] =>
+    steps.some((step) => step.id === id);
+  ```
+
+  A journey's type names its IDs, such as `Flow<"name" | "email">`, so let
+  TypeScript infer it. Code that works with any journey takes a type
+  parameter: `function track<Id extends string>(flow: Flow<Id>)`.
+
 - `cancel()` ends a transition that is validating or saving and stays on the
   step; `next()` then resolves to `cancelled`.
 

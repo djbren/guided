@@ -45,23 +45,25 @@ export function useJourney() {
     return "";
   }
 
+  const steps = [
+    { id: "name", label: "Your name" },
+    { id: "role", label: "How you will join" },
+    {
+      id: "days",
+      label: "Volunteering days",
+      eligible: () =>
+        settings.daysStep === "always" ||
+        (settings.daysStep === "volunteering" &&
+          answers.role === "Volunteering"),
+    },
+    { id: "review", label: "Review" },
+  ] as const;
+
   // The callbacks read the settings when they run, so changes apply at once.
   const flow = useFlow({
     id: "sign-up",
     revision: settings.revision,
-    steps: [
-      { id: "name", label: "Your name" },
-      { id: "role", label: "How you will join" },
-      {
-        id: "days",
-        label: "Volunteering days",
-        eligible: () =>
-          settings.daysStep === "always" ||
-          (settings.daysStep === "volunteering" &&
-            answers.role === "Volunteering"),
-      },
-      { id: "review", label: "Review" },
-    ],
+    steps,
     validate: async (stepId, { signal }) => {
       const issues =
         (settings.validate && check(stepId)) || (await pretendCheck(signal));
@@ -81,7 +83,12 @@ export function useJourney() {
     problem.value = "";
     record(`back() → ${flow.back().status}`);
   }
+  // Slides' go event gives a plain string: check it against the journey's
+  // own steps before goTo, which takes only their IDs.
+  const isStep = (id: string): id is (typeof steps)[number]["id"] =>
+    steps.some((step) => step.id === id);
   function goTo(stepId: string): void {
+    if (!isStep(stepId)) return;
     problem.value = "";
     record(`goTo("${stepId}") → ${flow.goTo(stepId).status}`);
   }

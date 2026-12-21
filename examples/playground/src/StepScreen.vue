@@ -20,11 +20,13 @@ watch(props.journey.refusals, async () => {
 const roles = ["Visiting", "Volunteering"];
 const weekdays = ["Saturday", "Sunday"];
 const review = computed(() =>
-  [
-    { step: "name", label: "Name", value: answers.value.name },
-    { step: "role", label: "Joining as", value: answers.value.role },
-    { step: "days", label: "Days", value: answers.value.days.join(", ") },
-  ].filter(({ step }) =>
+  (
+    [
+      { step: "name", label: "Name", value: answers.value.name },
+      { step: "role", label: "Joining as", value: answers.value.role },
+      { step: "days", label: "Days", value: answers.value.days.join(", ") },
+    ] as const
+  ).filter(({ step }) =>
     props.journey.steps.value.some((entry) => entry.id === step),
   ),
 );

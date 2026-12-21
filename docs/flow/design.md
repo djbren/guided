@@ -28,6 +28,13 @@ owner on 30 November 2026; changes need an owner decision recorded in
   adapter's `steps`. If it becomes eligible again, it is still done (F022).
 - If a predicate throws or returns a non-boolean, the action returns
   `eligibility-error` with the step ID; it is never treated as ineligible.
+- Step IDs are typed (F032). `createFlow` and `useFlow` infer the union of the
+  IDs from inline steps, or from a variable declared `as const`; steps built at
+  run time give `string`. The IDs reach every type that carries one: `goTo`,
+  `canGoTo`, the callbacks, `current`, `completed`, the outcomes' `stepId` and
+  `snapshot()`. `goTo` and `canGoTo` take only the journey's IDs, matching the
+  run-time rule that an unknown ID throws a `TypeError`. `restore` takes
+  `unknown`, because a snapshot comes back from storage and is checked.
 
 ## Moving
 

@@ -1,9 +1,9 @@
 /** Public contracts for Flow's framework-neutral engine. */
 
 /** One step in a journey, in declaration order. */
-export interface FlowStep {
+export interface FlowStep<Id extends string = string> {
   /** Stable, non-empty, unique ID supplied by the host. */
-  readonly id: string;
+  readonly id: Id;
   /**
    * Synchronous, side-effect-free predicate reading host state. Omitted means
    * always eligible. It must not depend on later steps.
@@ -35,39 +35,44 @@ export interface FlowCallbackContext {
   readonly signal: FlowSignal;
 }
 
-/** Fixed configuration for one journey. */
-export interface FlowOptions {
+/**
+ * Fixed configuration for one journey. `Id` is the union of its step IDs,
+ * inferred from inline steps; steps built at run time give `string`.
+ */
+export interface FlowOptions<Id extends string = string> {
   /** Identifies the journey in snapshots. */
   readonly id: string;
   /** Changes whenever the host changes the step definitions. */
   readonly revision: string;
   /** The ordered steps; copied once. */
-  readonly steps: readonly FlowStep[];
+  readonly steps: readonly FlowStep<Id>[];
   /** Checks the current step before moving forward. Omitted means valid. */
   readonly validate?: (
-    stepId: string,
+    stepId: Id,
     context: FlowCallbackContext,
   ) => FlowValidation | Promise<FlowValidation>;
   /** Persists the host's data for the step being left. Omitted means nothing to save. */
   readonly save?: (
-    stepId: string,
+    stepId: Id,
     context: FlowCallbackContext,
   ) => void | Promise<void>;
 }
 
 /** Fields every state shares. */
-interface FlowStateBase {
+interface FlowStateBase<Id extends string> {
   /** Completed step IDs in declaration order. */
-  readonly completed: readonly string[];
+  readonly completed: readonly Id[];
   readonly disposed: boolean;
 }
 
 /** A step is current. */
-export interface FlowActiveState extends FlowStateBase {
+export interface FlowActiveState<
+  Id extends string = string,
+> extends FlowStateBase<Id> {
   readonly status: "active";
   /** The callback phase of the running transition, if any. */
   readonly pending: "validating" | "saving" | null;
-  readonly current: string;
+  readonly current: Id;
   /** One-based position of the current step among eligible steps. */
   readonly position: number;
   /** Number of eligible steps at the last evaluation. */
@@ -78,7 +83,9 @@ export interface FlowActiveState extends FlowStateBase {
 }
 
 /** Every eligible step is complete; there is at least one. */
-export interface FlowCompleteState extends FlowStateBase {
+export interface FlowCompleteState<
+  Id extends string = string,
+> extends FlowStateBase<Id> {
   readonly status: "complete";
   readonly pending: null;
   readonly current: null;
@@ -90,7 +97,9 @@ export interface FlowCompleteState extends FlowStateBase {
 }
 
 /** No step applies. `next()` resumes once one does. */
-export interface FlowEmptyState extends FlowStateBase {
+export interface FlowEmptyState<
+  Id extends string = string,
+> extends FlowStateBase<Id> {
   readonly status: "empty";
   readonly pending: null;
   readonly current: null;
@@ -104,7 +113,8 @@ export interface FlowEmptyState extends FlowStateBase {
  * Immutable view of a journey, replaced only when something visible changes.
  * Checking `status` narrows the fields that are fixed in that status.
  */
-export type FlowState = FlowActiveState | FlowCompleteState | FlowEmptyState;
+export type FlowState<Id extends string = string> =
+  FlowActiveState<Id> | FlowCompleteState<Id> | FlowEmptyState<Id>;
 
 /** `active` while a step is current, `complete` when done, `empty` when no step applies. */
 export type FlowStatus = FlowState["status"];
@@ -113,12 +123,12 @@ export type FlowStatus = FlowState["status"];
 export type FlowPending = FlowActiveState["pending"];
 
 /** Serializable progress; the host owns storage. */
-export interface FlowSnapshot {
+export interface FlowSnapshot<Id extends string = string> {
   readonly schema: 1;
   readonly flow: string;
   readonly revision: string;
-  readonly current: string | null;
-  readonly completed: readonly string[];
+  readonly current: Id | null;
+  readonly completed: readonly Id[];
 }
 
 /** Outcomes shared by every action. */
@@ -126,7 +136,7 @@ export type FlowBusyOutcome =
   { readonly status: "in-progress" } | { readonly status: "disposed" };
 
 /** The outcome of `next()`. */
-export type FlowNextOutcome =
+export type FlowNextOutcome<Id extends string = string> =
   | FlowBusyOutcome
   | { readonly status: "advanced" }
   | { readonly status: "completed" }
@@ -135,7 +145,7 @@ export type FlowNextOutcome =
   | { readonly status: "save-error"; readonly error: unknown }
   | {
       readonly status: "eligibility-error";
-      readonly stepId: string;
+      readonly stepId: Id;
       readonly error: unknown;
     }
   | { readonly status: "no-applicable-steps" }
@@ -159,31 +169,32 @@ export type FlowIncompatibility =
   "malformed" | "schema" | "flow" | "revision" | "unknown-step";
 
 /** The outcome of `restore()`. */
-export type FlowRestoreOutcome =
+export type FlowRestoreOutcome<Id extends string = string> =
   | FlowBusyOutcome
   | { readonly status: "restored" }
   | { readonly status: "incompatible"; readonly reason: FlowIncompatibility }
   | {
       readonly status: "eligibility-error";
-      readonly stepId: string;
+      readonly stepId: Id;
       readonly error: unknown;
     };
 
 /** A running journey. Methods are safe to destructure. */
-export interface Flow {
-  readonly getState: () => FlowState;
+export interface Flow<Id extends string = string> {
+  readonly getState: () => FlowState<Id>;
   /** Notifies synchronously after each change; returns an unsubscribe function. */
   readonly subscribe: (listener: () => void) => () => void;
-  readonly next: () => Promise<FlowNextOutcome>;
+  readonly next: () => Promise<FlowNextOutcome<Id>>;
   /**
    * Stops waiting for a running `validate` or `save` and stays on the step.
    * The callback's signal aborts; work it ignores the signal for may still end.
    */
   readonly cancel: () => FlowCancelOutcome;
   readonly back: () => FlowMoveOutcome;
-  readonly goTo: (stepId: string) => FlowMoveOutcome;
-  readonly canGoTo: (stepId: string) => boolean;
-  readonly snapshot: () => FlowSnapshot;
-  readonly restore: (snapshot: unknown) => FlowRestoreOutcome;
+  readonly goTo: (stepId: Id) => FlowMoveOutcome;
+  readonly canGoTo: (stepId: Id) => boolean;
+  readonly snapshot: () => FlowSnapshot<Id>;
+  /** Takes anything read back from storage; the engine checks it. */
+  readonly restore: (snapshot: unknown) => FlowRestoreOutcome<Id>;
   readonly dispose: () => void;
 }
