@@ -33,6 +33,8 @@ pnpm dev          # the playground: examples of both, with live settings
 pnpm check        # must pass before a pull request
 ```
 
+The Check workflow runs the same on every pull request.
+
 `pnpm check` runs formatting, lint, types, unit tests, the build, the
 packed-package checks and the browser tests in Chromium, a mobile profile,
 Firefox and WebKit. Install the browsers once with
